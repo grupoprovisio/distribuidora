@@ -6,8 +6,9 @@ import { WRAP } from "@/lib/ui";
 import { getMarketplaceAccess } from "@/lib/marketplace/session";
 import { transactionEnabledForAccess } from "@/lib/marketplace/qa-transaction-gate";
 import { BuyerPaymentOrders } from "@/components/buyer-payment-orders";
+import { TransactionConsole } from "@/components/marketplace-transaction-console";
 
-export const metadata:Metadata={title:"Pedidos pagos · Provisio",robots:{index:false,follow:false}};
+export const metadata:Metadata={title:"Pedidos · Provisio",robots:{index:false,follow:false}};
 export const dynamic="force-dynamic";
 export default async function BuyerOrdersPage() {
   if(!transactionEnabledForAccess(await getMarketplaceAccess()))
@@ -15,11 +16,12 @@ export default async function BuyerOrdersPage() {
   return <div className="min-h-dvh bg-canvas">
     <AppHeader theme="forest" title="Pedidos" backHref="/app/comprador" showListButton={false}/>
     <main className={WRAP+" animate-page-in py-8 sm:py-12"}>
-      <h1 className="text-3xl font-black text-forest-deep sm:text-4xl">Meus pedidos pagos</h1>
+      <h1 className="text-3xl font-black text-forest-deep sm:text-4xl">Meus pedidos</h1>
       <p className="mt-3 mb-8 max-w-3xl text-sm leading-relaxed text-muted">
-        Confira pagamentos confirmados e acompanhe a preparação, entrega ou retirada do pedido.
+        Acompanhe pedidos pagos e solicitações enviadas ao fornecedor sem pagamento pela plataforma.
       </p>
       <BuyerPaymentOrders />
+      <TransactionConsole mode="buyer_orders" allowBuyerCancellation={false} />
     </main><SiteFooter/>
   </div>;
 }
