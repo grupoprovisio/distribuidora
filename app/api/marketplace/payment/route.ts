@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMarketplaceAccess } from "@/lib/marketplace/session";
 import { isSameOriginRequest } from "@/lib/marketplace/request-origin";
 import { transactionAccessMode } from "@/lib/marketplace/qa-transaction-gate";
-import { validateBasketInput, type BasketSelection } from "@/lib/marketplace/basket-validation";
+import { validateBasketInput } from "@/lib/marketplace/basket-validation";
 
 export const dynamic="force-dynamic";
 const siteUrl=(process.env.NEXT_PUBLIC_SITE_URL??"https://grupoprovisio.com").replace(/\/+$/,"");
@@ -29,14 +29,13 @@ export async function POST(request:Request){
   if(!secret||!price||process.env.STRIPE_CHECKOUT_ENABLED!=="true")
     return NextResponse.json({ok:false,reason:"checkout_not_configured"},{status:503});
   const db=await createClient();
-  const rpc=(db as any).rpc.bind(db) as (name:string,args:Record<string,unknown>)=>Promise<{data:unknown;error:{message?:string}|null}>;
-  const basket=await rpc("marketplace_create_payment_basket",{
+  const basket=await db.rpc("marketplace_create_payment_basket",{
     p_buyer:body.buyerOrgId,p_region:body.region,p_method:body.method,
     p_lines:body.lines,p_key:body.requestKey,
   });
   if(basket.error||typeof basket.data!=="string")
     return NextResponse.json({ok:false,reason:"basket_unavailable"},{status:422});
-  const quantity=(body.lines as BasketSelection[]).reduce((sum,line)=>sum+line.quantity,0);
+  const quantity=body.lines.reduce((sum,line)=>sum+line.quantity,0);
   const params=new URLSearchParams();
   params.set("mode","payment");
   // Payment methods are managed dynamically by the Stripe Dashboard. This

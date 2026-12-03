@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBasket, Trash2 } from "lucide-react";
@@ -43,7 +42,6 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
 
   const handlePostal=useCallback((next:string)=>{setCep(next);setFreight(null);},[]);
   const handleFreight=useCallback((value:FreightInfo|null)=>{setFreight(value);},[]);
-  const router=useRouter();
   const rows=basket.items;
   // Names/supplier labels cached for display never enter the API. The server
   // accepts only offerId+quantity, and is the sole source of pricing.
@@ -53,7 +51,7 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
   const loading=rows.length>0&&snapshot?.key!==serialized;
   const validationIssue=rows.length>0&&snapshot?.key===serialized?snapshot.failure:undefined;
   useEffect(()=>{
-    if(rows.length===0)return;
+    if(selected.length===0)return;
     const controller=new AbortController();
     void fetch(URL,{
       method:"POST",headers:{"content-type":"application/json"},
