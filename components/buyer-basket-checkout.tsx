@@ -100,11 +100,15 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
       const response=await fetch("/api/marketplace/payment",{
         method:"POST",headers:{"content-type":"application/json"},
         credentials:"same-origin",cache:"no-store",
-        body:JSON.stringify({buyerOrgId,region,lines:selected,method,requestKey}),
+        body:JSON.stringify({buyerOrgId,region,lines:selected,method,requestKey,expectedTotalMinor:validation.totalMinor}),
       });
       const data=await response.json() as BasketResponse&{url?:string};
       if(!response.ok||!data.ok||!data.url){
-        if(response.status===409||data.reason==="basket_changed")setError("Algum item mudou. Revise a cesta antes de pagar.");
+        if(response.status===409||data.reason==="basket_changed"){
+          setError("Algum item mudou. Revise a cesta antes de pagar.");
+          setRefresh(x=>x+1);
+        }else if(data.reason==="delivery_checkout_pending_freight_verification")
+          setError("O pagamento online para entrega ainda não está disponível. Escolha retirada ou peça uma cotação.");
         else setError("Não foi possível iniciar o pagamento. Revise a cesta e tente novamente.");
         return;
       }
@@ -120,11 +124,7 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
   // even when another line needs review. Submission still requires ready=true.
   const total=productsTotal!==null&&shippingMinor!==null
     ?productsTotal+shippingMinor:null;
-  const deliveryValid=method==="pickup"?true:method==="delivery"&&
-    !!(freight?.available&&freight.quote&&savedContact&&
-      freight.cep===savedContact.postalCode&&freight.quote.state===savedContact.state);
-  const checkoutReady=!!(method&&savedContact&&
-    (method==="pickup"||normalizeCep(cep)===savedContact.postalCode)&&deliveryValid);
+  const checkoutReady=method==="pickup"&&!!savedContact;
   const visibleLines=useMemo(()=>{
     const byId=new Map((validation?.lines??[]).map(line=>[line.offerId,line]));
     return rows.map((cached):ValidatedBasketLine=>{
@@ -295,6 +295,9 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
             Você pode consultar os preços, mas esta conta não está habilitada
             para enviar a cotação. Entre com uma conta de comprador autorizada.
           </p>}
+        {method==="delivery"&&<p role="status" className="mt-4 rounded-xl bg-canvas p-3 text-xs font-semibold text-muted">
+          Pagamento online para entrega indisponível. Escolha retirada ou <Link href="/contato" className="underline">peça uma cotação</Link>.
+        </p>}
         {error&&<p role="alert" className="mt-4 rounded-xl bg-sand p-3 text-sm font-semibold text-wine">{error}</p>}
         {mode==="basket"?<button type="button" disabled={!validation?.ready||!validation.quoteEnabled||loading||submitting||!checkoutReady}
           onClick={()=>void submit()}
