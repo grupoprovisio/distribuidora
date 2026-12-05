@@ -10,7 +10,7 @@ import { normalizeCep } from "@/lib/marketplace/buyer-contact";
 import { BuyerCheckoutContactSummary } from "@/components/buyer-checkout-contact-summary";
 import { BuyerFreightCalculator, type FreightInfo } from "@/components/buyer-freight-calculator";
 
-type Props={userId:string;buyerOrgId:string;region:string;mode:"basket"|"checkout";initialMethod?:"delivery"|"pickup"};
+type Props={userId:string;buyerOrgId:string;region:string;mode:"basket"|"checkout";scopedQuote:boolean;initialMethod?:"delivery"|"pickup"};
 type BasketResponse=BasketValidation&{id?:string;status?:string;paymentStatus?:string};
 type BasketSnapshot={key:string;value:BasketValidation|null;failure?:string};
 const failureText=(code?:string)=>{
@@ -26,13 +26,13 @@ const failureText=(code?:string)=>{
 const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const brl=(value:number)=>money.format(value/100);
 const URL="/api/marketplace/baskets";
-export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod}:Props){
+export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,scopedQuote,initialMethod}:Props){
   const basket=useBuyerBasket(userId,buyerOrgId,region);
   const [snapshot,setSnapshot]=useState<BasketSnapshot|null>(null);
   const [refresh,setRefresh]=useState(0);
   const [submitting,setSubmitting]=useState(false);
   const [error,setError]=useState("");
-  const [method,setMethod]=useState<"delivery"|"pickup"|undefined>(initialMethod);
+  const [method,setMethod]=useState<"delivery"|"pickup"|undefined>(initialMethod??(scopedQuote?"delivery":undefined));
   const [savedContact,setSavedContact]=useState<BuyerContact|null>(null);
   const [cep,setCep]=useState("");
   const [freight,setFreight]=useState<FreightInfo|null>(null);
@@ -71,9 +71,10 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
     return ()=>controller.abort();
   },[serialized,buyerOrgId,region,refresh,selected]);
   async function submit(){
-    if(submitting||!validation?.ready||!validation.quoteEnabled||!selected.length)return;
+    if(submitting||!validation?.ready||!validation.quoteEnabled||!selected.length||!method)return;
+    if(scopedQuote?mode!=="checkout":method!=="pickup")return;
     if(!savedContact){
-      setError("Confira e salve seu cadastro e endereço antes de continuar para o pagamento.");
+      setError("Confira e salve seu cadastro e endereço antes de continuar.");
       return;
     }
     if(method==="delivery"&&normalizeCep(cep)!==savedContact.postalCode){
@@ -89,7 +90,9 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
     // não depende de CEP nem de uma cotação de frete.
     setSubmitting(true);setError("");
     // Stable key across retries, but distinct baskets get different keys.
-    const storageKey="provisio-rfq-idem:"+userId+":"+buyerOrgId+":"+region+":"+serialized;
+    const storageKey=scopedQuote
+      ?"provisio-quote-idem:"+userId+":"+buyerOrgId+":"+region+":"+method+":"+serialized
+      :"provisio-rfq-idem:"+userId+":"+buyerOrgId+":"+region+":"+serialized;
     let requestKey="";
     try{requestKey=window.sessionStorage.getItem(storageKey)??"";}catch{}
     if(!/^[0-9a-f-]{36}$/i.test(requestKey)){
@@ -97,12 +100,25 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
       try{window.sessionStorage.setItem(storageKey,requestKey);}catch{}
     }
     try{
-      const response=await fetch("/api/marketplace/payment",{
+      const response=await fetch(scopedQuote?URL:"/api/marketplace/payment",{
         method:"POST",headers:{"content-type":"application/json"},
         credentials:"same-origin",cache:"no-store",
-        body:JSON.stringify({buyerOrgId,region,lines:selected,method,requestKey,expectedTotalMinor:validation.totalMinor}),
+        body:JSON.stringify(scopedQuote
+          ?{action:"submit",buyerOrgId,region,lines:selected,method,requestKey}
+          :{buyerOrgId,region,lines:selected,method,requestKey,expectedTotalMinor:validation.totalMinor}),
       });
       const data=await response.json() as BasketResponse&{url?:string};
+      if(scopedQuote){
+        if(response.status!==201||!data.ok||!data.id||data.paymentStatus!=="unpaid"){
+          setError("Não foi possível enviar a solicitação. Seus produtos continuam na cesta.");
+          if(response.status===409)setRefresh(x=>x+1);
+          return;
+        }
+        basket.clear();
+        try{window.sessionStorage.removeItem(storageKey);}catch{}
+        window.location.assign("/app/comprador/solicitacoes?enviada="+encodeURIComponent(data.id));
+        return;
+      }
       if(!response.ok||!data.ok||!data.url){
         if(response.status===409||data.reason==="basket_changed"){
           setError("Algum item mudou. Revise a cesta antes de pagar.");
@@ -124,7 +140,13 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
   // even when another line needs review. Submission still requires ready=true.
   const total=productsTotal!==null&&shippingMinor!==null
     ?productsTotal+shippingMinor:null;
-  const checkoutReady=method==="pickup"&&!!savedContact;
+  const deliveryReady=method==="delivery"&&!!(freight?.available&&freight.quote&&savedContact
+    &&normalizeCep(cep)===savedContact.postalCode&&freight.cep===savedContact.postalCode
+    &&freight.quote.state===savedContact.state);
+  const checkoutReady=!!savedContact&&(method==="pickup"||(scopedQuote&&deliveryReady));
+  const basketReady=!!(validation?.ready&&validation.quoteEnabled&&!loading&&!submitting);
+  const reviewHref="/app/comprador/checkout?regiao="+encodeURIComponent(region)
+    +(method==="pickup"?"&recebimento=retirada":"");
   const visibleLines=useMemo(()=>{
     const byId=new Map((validation?.lines??[]).map(line=>[line.offerId,line]));
     return rows.map((cached):ValidatedBasketLine=>{
@@ -295,26 +317,25 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
             Você pode consultar os preços, mas esta conta não está habilitada
             para enviar a cotação. Entre com uma conta de comprador autorizada.
           </p>}
-        {method==="delivery"&&<p role="status" className="mt-4 rounded-xl bg-canvas p-3 text-xs font-semibold text-muted">
+        {!scopedQuote&&method==="delivery"&&<p role="status" className="mt-4 rounded-xl bg-canvas p-3 text-xs font-semibold text-muted">
           Pagamento online para entrega indisponível. Escolha retirada ou <Link href="/contato" className="underline">peça uma cotação</Link>.
         </p>}
         {error&&<p role="alert" className="mt-4 rounded-xl bg-sand p-3 text-sm font-semibold text-wine">{error}</p>}
-        {mode==="basket"?<button type="button" disabled={!validation?.ready||!validation.quoteEnabled||loading||submitting||!checkoutReady}
+        {scopedQuote&&mode==="basket"?<Link href={reviewHref} aria-disabled={!basketReady}
+          onClick={event=>{if(!basketReady)event.preventDefault();}}
+          className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-extrabold text-white aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          Revisar solicitação <ArrowRight size={18} aria-hidden/>
+        </Link>:<button type="button" disabled={!basketReady||!checkoutReady}
           onClick={()=>void submit()}
           className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50">
-          {submitting?"Abrindo pagamento...":"Efetuar pagamento"}
-          {!submitting&&<ArrowRight size={18} aria-hidden/>}
-        </button>:<button type="button" disabled={!validation?.ready||!validation.quoteEnabled||loading||submitting||!checkoutReady}
-          onClick={()=>void submit()}
-          className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50">
-          {submitting?"Abrindo pagamento...":"Efetuar pagamento"}
+          {scopedQuote?(submitting?"Enviando solicitação...":"Solicitar cotação"):(submitting?"Abrindo pagamento...":"Efetuar pagamento")}
           {!submitting&&<ArrowRight size={18} aria-hidden/>}
         </button>}
         <p className="mt-4 text-xs leading-relaxed text-muted">
-          Os valores e o frete são confirmados antes do pagamento. O pedido só será registrado
-          e liberado após a confirmação do pagamento pela Stripe.
-          O frete informado usa tarifas configuradas pela administração e o prazo é estimado.
-          Você será redirecionado ao ambiente seguro da Stripe.
+          {scopedQuote?"Nenhum pagamento é solicitado nesta etapa. O frete e o prazo são estimados.":<>
+            Os valores são conferidos antes do pagamento. O pedido só será liberado após
+            a confirmação pela Stripe. Você será redirecionado ao ambiente seguro da Stripe.
+          </>}
         </p>
       </aside>
     </div>}
