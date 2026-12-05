@@ -8,6 +8,7 @@ import { BASE_URL, LOCAL_PASSWORD, ORGS, resetAndSeed, rows, sql } from './local
 test.describe.serial('Homologação: transações habilitadas exclusivamente para as três empresas QA', () => {
   const pages = {}, contexts = {};
   let fixture, cfg;
+  const unexpectedPaymentRequests=[];
 
   const post = (name, payload) => pages[name].evaluate(async body => {
     const r = await fetch('/api/marketplace/transactions', {
@@ -52,6 +53,10 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
       });
       await contexts[name].route('**/*', route => {
         const u = new URL(route.request().url());
+        if (u.pathname==='/api/marketplace/payment'||u.pathname==='/api/checkout') {
+          unexpectedPaymentRequests.push(u.pathname);
+          return route.abort();
+        }
         return u.hostname === '127.0.0.1' || u.protocol === 'data:'
           ? route.continue() : route.abort();
       });
@@ -295,6 +300,7 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
     await pages.buyerA.getByRole('button',{name:/Solicitar cotação/}).click();
     await pages.buyerA.waitForURL(/\/app\/comprador\/solicitacoes\?enviada=/);
     await expect(pages.buyerA.getByText('Solicitação registrada.',{exact:false})).toBeVisible();
+    expect(unexpectedPaymentRequests).toEqual([]);
     const baskets=rows(`select b.id,b.payment_status,b.fulfillment_method,
       (select count(*) from public.quote_requests q where q.basket_id=b.id) as lines
       from public.quote_baskets b where b.buyer_org_id='${ORGS.buyerA}'`);
@@ -346,13 +352,15 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
     await page.getByLabel('CEP de entrega').fill('01001000');
     await page.getByRole('button',{name:'Calcular frete'}).click();
     await expect(page.getByText('R$ 14,90',{exact:false}).first()).toBeVisible();
-    await expect(page.getByText('2–4 dias úteis',{exact:false})).toBeVisible();
+    await expect(page.getByText('Entrega estimada: 2–4 dias úteis.',{exact:true})).toBeVisible();
     await page.getByRole('link',{name:/Revisar solicitação/}).click();
-    await expect(page.getByLabel('Complemento (opcional)')).toHaveValue('Sala QA 2');
+    await expect(page.getByRole('region',{name:'Destinatário e endereço'})).toContainText('Sala QA 2');
+    await expect(page.getByLabel('Complemento (opcional)')).toHaveCount(0);
     await expect(page.getByRole('button',{name:'Solicitar cotação'})).toBeEnabled();
     await page.getByRole('button',{name:'Solicitar cotação'}).click();
     await page.waitForURL(/\/app\/comprador\/solicitacoes\?enviada=/);
     await expect(page.getByText('Solicitação registrada.',{exact:false})).toBeVisible();
+    expect(unexpectedPaymentRequests).toEqual([]);
     const latest=rows(`select recipient_snapshot,origin_snapshot,freight_minor,
       min_business_days,max_business_days,delivery_postal_code,fulfillment_method
       from public.quote_baskets where buyer_org_id='${ORGS.buyerA}'
