@@ -6,7 +6,7 @@ import { WRAP } from "@/lib/ui";
 
 const THEME = {
   forest: "bg-forest",
-  terra: "bg-terra",
+  terra: "bg-wine",
   plum: "bg-plum",
   wine: "bg-wine",
 } as const;
@@ -14,7 +14,7 @@ const THEME = {
 export type HeaderTheme = keyof typeof THEME;
 
 type Props = {
-  /** Cor do cabeçalho (cada seção tem a sua, como na referência). */
+  /** Variação do cabeçalho dentro da paleta institucional. */
   theme?: HeaderTheme;
   title?: string;
   /** Mostra o botão voltar apontando para esta rota. */

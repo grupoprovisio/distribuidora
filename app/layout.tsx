@@ -27,7 +27,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0e4b3f",
+  themeColor: "#440f12",
 };
 
 // Dados estruturados (schema.org): descreve o site como aplicativo de compras para os buscadores.
