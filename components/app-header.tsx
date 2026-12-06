@@ -66,7 +66,7 @@ export function AppHeader({ theme = "forest", title, backHref, search, showBrand
             <SearchForm
               defaultValue={query}
               className={showBrand
-                ? "min-w-0 flex-1 max-[389px]:gap-1 max-[389px]:pl-2 max-[389px]:[&>svg]:hidden lg:mr-auto lg:max-w-2xl"
+                ? "min-w-0 flex-1 max-[479px]:gap-1 max-[479px]:pl-3 max-[479px]:[&>svg]:hidden max-[359px]:pl-2 max-[359px]:[&_input::placeholder]:text-[11px] lg:mr-auto lg:max-w-2xl"
                 : "flex-1 lg:mx-auto lg:max-w-2xl"}
             />
           ) : (

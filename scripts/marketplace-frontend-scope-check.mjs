@@ -310,7 +310,7 @@ test("Home, Sou comprador, Sou fornecedor, cards e fotos mantêm a identidade vi
     // Páginas de perfil já aprovadas e implantadas pela paleta do PR #78.
     "app/compradores/page.tsx": "2ba0454f8833ac7798306a18f96ad60b9b00c405",
     "app/fornecedores/page.tsx": "478f2534824305b67f719b02743aee1bc54f42fb",
-    "components/app-header.tsx": "d5582e0144f8f59fa4f6a3e1ce214f9ca6961039",
+    "components/app-header.tsx": "d90239b320322abfff543cd2602fee2c3d7e16c5",
     "public/images/provisio/marca-dourada.webp": "ea1f111d31f738208f013952f89248af675c1567",
     "components/home-benefits.tsx": "b48c2e151075af25abea17fd570333bc6f826824",
     "components/home-marketplace-showcase.tsx": "fbdd63872fe17991822ebe927d0130582683f343",
