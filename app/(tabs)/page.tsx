@@ -20,21 +20,18 @@ export default async function HomePage() {
   return (
     <>
       <WelcomeDialog />
-      <AppHeader
-        theme="forest"
-        search
-        topContent={
-          <section className="mb-8 sm:mb-10" aria-labelledby="home-title">
-            <nav aria-label="Escolha seu perfil" className="mx-auto mb-5 flex max-w-xl flex-wrap items-center justify-center gap-2 sm:mb-7 sm:gap-3">
-              <Link href="/compradores" className="profile-link relative isolate inline-flex min-h-10 flex-1 items-center justify-center overflow-hidden rounded-full bg-lime-soft px-4 py-2 text-center text-xs font-extrabold text-forest-deep ring-1 ring-lime/50 hover:bg-lime focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime/60 sm:text-sm">
-                <span className="relative z-[1]">Sou comprador</span>
-              </Link>
-              <Link href="/fornecedores" className="profile-link relative isolate inline-flex min-h-10 flex-1 items-center justify-center overflow-hidden rounded-full bg-lime-soft px-4 py-2 text-center text-xs font-extrabold text-forest-deep ring-1 ring-lime/50 hover:bg-lime focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime/60 sm:text-sm">
-                <span className="relative z-[1]">Sou fornecedor</span>
-              </Link>
-            </nav>
+      <AppHeader theme="forest" search showBrand>
+        <section className="mb-8 mt-6 sm:mb-10 sm:mt-8" aria-labelledby="home-title">
+          <nav aria-label="Escolha seu perfil" className="mx-auto mb-5 flex max-w-xl flex-wrap items-center justify-center gap-2 sm:mb-7 sm:gap-3">
+            <Link href="/compradores" className="profile-link relative isolate inline-flex min-h-10 flex-1 items-center justify-center overflow-hidden rounded-full bg-lime-soft px-4 py-2 text-center text-xs font-extrabold text-forest-deep ring-1 ring-lime/50 hover:bg-lime focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime/60 sm:text-sm">
+              <span className="relative z-[1]">Sou comprador</span>
+            </Link>
+            <Link href="/fornecedores" className="profile-link relative isolate inline-flex min-h-10 flex-1 items-center justify-center overflow-hidden rounded-full bg-lime-soft px-4 py-2 text-center text-xs font-extrabold text-forest-deep ring-1 ring-lime/50 hover:bg-lime focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime/60 sm:text-sm">
+              <span className="relative z-[1]">Sou fornecedor</span>
+            </Link>
+          </nav>
 
-            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-forest to-wine px-5 py-8 text-center text-paper shadow-float ring-1 ring-champagne/25 sm:rounded-[2.5rem] sm:px-10 sm:py-11 sm:text-left">
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-forest to-wine px-5 py-8 text-center text-paper shadow-float ring-1 ring-champagne/25 sm:rounded-[2.5rem] sm:px-10 sm:py-11 sm:text-left">
             <div className="relative z-10 max-w-2xl">
               <p className="text-xs font-black uppercase tracking-[0.16em] text-lime">Abasteça melhor</p>
               <h2 id="home-title" className="mt-3 text-3xl font-black leading-[1.05] tracking-tight sm:text-5xl">Tudo para o seu negócio continuar vendendo.</h2>
@@ -46,10 +43,8 @@ export default async function HomePage() {
             </div>
             <div aria-hidden className="absolute -right-14 -top-20 size-64 rounded-full border-[3rem] border-lime/30 sm:size-80" />
             <div aria-hidden className="absolute -bottom-28 right-24 size-52 rounded-full border-[2rem] border-champagne/15" />
-            </div>
-          </section>
-        }
-      >
+          </div>
+        </section>
         <ul className="no-scrollbar mx-auto mt-4 flex w-fit max-w-full gap-4 overflow-x-auto pb-1 sm:gap-8">
           {departments.map((d) => {
             const Icon = iconFor(d.name);

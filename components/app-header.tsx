@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { ListButton } from "@/components/list-button";
@@ -21,20 +22,20 @@ type Props = {
   backHref?: string;
   /** Troca o título pela barra de busca. */
   search?: boolean;
+  /** Exibe a assinatura Provisio à esquerda da busca na home. */
+  showBrand?: boolean;
   /** Hide legacy shopping-list shortcut on the new marketplace public pages. */
   showListButton?: boolean;
   query?: string;
-  topContent?: React.ReactNode;
   children?: React.ReactNode;
 };
 
 /** Cabeçalho colorido com base curva, estilo do app de referência. Conteúdo extra entra abaixo da barra. */
-export function AppHeader({ theme = "forest", title, backHref, search, query, topContent, children, showListButton = true }: Props) {
+export function AppHeader({ theme = "forest", title, backHref, search, showBrand = false, query, children, showListButton = true }: Props) {
   return (
     <header className={`${THEME[theme]} relative overflow-hidden text-white`}>
       <div className={`${WRAP} pt-[calc(env(safe-area-inset-top)+0.9rem)]`}>
-        {topContent}
-        <div className="flex items-center gap-3">
+        <div className={`flex items-center ${showBrand ? "gap-2 max-[359px]:gap-1.5 sm:gap-5 lg:gap-8" : "gap-3"}`}>
           {backHref ? (
             <Link
               href={backHref}
@@ -47,8 +48,27 @@ export function AppHeader({ theme = "forest", title, backHref, search, query, to
             <span aria-hidden className="size-11 shrink-0" />
           ) : null}
 
+          {search && showBrand ? (
+            <Link href="/" className="grid min-h-11 w-[clamp(5.5rem,27vw,7.5rem)] shrink-0 place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne max-[359px]:w-[4.75rem] sm:w-40 lg:w-48">
+              <Image
+                src="/images/provisio/marca-dourada.webp"
+                alt="Provisio Comércio e Distribuição"
+                width={512}
+                height={192}
+                loading="eager"
+                unoptimized
+                className="h-auto w-full"
+              />
+            </Link>
+          ) : null}
+
           {search ? (
-            <SearchForm defaultValue={query} className="flex-1 lg:mx-auto lg:max-w-2xl" />
+            <SearchForm
+              defaultValue={query}
+              className={showBrand
+                ? "min-w-0 flex-1 max-[479px]:gap-1 max-[479px]:pl-3 max-[479px]:[&>svg]:hidden max-[359px]:pl-2 max-[359px]:[&_input::placeholder]:text-[11px] lg:mr-auto lg:max-w-2xl"
+                : "flex-1 lg:mx-auto lg:max-w-2xl"}
+            />
           ) : (
             <h1 className="flex-1 truncate text-center text-lg font-extrabold tracking-tight">{title}</h1>
           )}
