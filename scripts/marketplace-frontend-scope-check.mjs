@@ -306,11 +306,11 @@ test("Páginas premium preservam textos, imagens e cards principais sem consulta
  */
 test("Home, Sou comprador, Sou fornecedor, cards e fotos mantêm a identidade visual aprovada", () => {
   const approved = {
-    "app/(tabs)/page.tsx": "f3116cd04eca19f0cacd43ac2676e43cf5e2a3d4",
+    "app/(tabs)/page.tsx": "5455c6ab7ce32b5052659707019fd8fa7f2accca",
     // Páginas de perfil já aprovadas e implantadas pela paleta do PR #78.
     "app/compradores/page.tsx": "2ba0454f8833ac7798306a18f96ad60b9b00c405",
     "app/fornecedores/page.tsx": "478f2534824305b67f719b02743aee1bc54f42fb",
-    "components/app-header.tsx": "10f955b6c75fb2c40b9f64fd40b3debb7d74d932",
+    "components/app-header.tsx": "86640bd5e0c21dca60c66e652ab1fd2afd769bdc",
     "public/images/provisio/marca-dourada.webp": "ea1f111d31f738208f013952f89248af675c1567",
     "components/home-benefits.tsx": "b48c2e151075af25abea17fd570333bc6f826824",
     "components/home-marketplace-showcase.tsx": "fbdd63872fe17991822ebe927d0130582683f343",

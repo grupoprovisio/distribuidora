@@ -24,6 +24,8 @@ type Props = {
   search?: boolean;
   /** Exibe a assinatura Provisio à esquerda da busca na home. */
   showBrand?: boolean;
+  /** A busca da home tem outra posição em telas abaixo de md. */
+  desktopSearchOnly?: boolean;
   /** Hide legacy shopping-list shortcut on the new marketplace public pages. */
   showListButton?: boolean;
   query?: string;
@@ -31,11 +33,11 @@ type Props = {
 };
 
 /** Cabeçalho colorido com base curva, estilo do app de referência. Conteúdo extra entra abaixo da barra. */
-export function AppHeader({ theme = "forest", title, backHref, search, showBrand = false, query, children, showListButton = true }: Props) {
+export function AppHeader({ theme = "forest", title, backHref, search, showBrand = false, desktopSearchOnly = false, query, children, showListButton = true }: Props) {
   return (
     <header className={`${THEME[theme]} relative overflow-hidden text-white`}>
       <div className={`${WRAP} pt-[calc(env(safe-area-inset-top)+0.9rem)]`}>
-        <div className={`flex items-center ${showBrand ? "gap-2 max-[359px]:gap-1.5 sm:gap-5 lg:gap-8" : "gap-3"}`}>
+        <div className={`flex items-center ${showBrand ? "gap-2 max-[359px]:gap-1.5 sm:gap-5 lg:gap-8" : "gap-3"}${desktopSearchOnly ? " max-md:justify-between" : ""}`}>
           {backHref ? (
             <Link
               href={backHref}
@@ -65,9 +67,7 @@ export function AppHeader({ theme = "forest", title, backHref, search, showBrand
           {search ? (
             <SearchForm
               defaultValue={query}
-              className={showBrand
-                ? "min-w-0 flex-1 max-[479px]:gap-1 max-[479px]:pl-3 max-[479px]:[&>svg]:hidden max-[359px]:pl-2 max-[359px]:[&_input::placeholder]:text-[11px] lg:mr-auto lg:max-w-2xl"
-                : "flex-1 lg:mx-auto lg:max-w-2xl"}
+              className={`${showBrand ? "min-w-0 flex-1 lg:mr-auto lg:max-w-2xl" : "flex-1 lg:mx-auto lg:max-w-2xl"}${desktopSearchOnly ? " hidden md:flex" : ""}`}
             />
           ) : (
             <h1 className="flex-1 truncate text-center text-lg font-extrabold tracking-tight">{title}</h1>
