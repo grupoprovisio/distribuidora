@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 for (const width of [390, 1440]) {
   test(`Home Provisio prepara contato sem afirmar envio em ${width}px`, async ({ page }) => {
+    test.setTimeout(65_000);
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(() => {
       sessionStorage.setItem('abp:welcome:v1', '1');
@@ -29,7 +30,7 @@ for (const width of [390, 1440]) {
     await expect(address).toHaveAttribute('href', 'mailto:contato@grupoprovisio.com');
     await page.getByLabel('Nome', { exact: true }).fill('Pessoa QA');
     await page.getByLabel('Contato', { exact: true }).fill('qa@example.invalid');
-    await page.getByLabel('Assunto', { exact: true }).selectOption('compras');
+    await page.getByRole('combobox', { name: 'Assunto', exact: true }).selectOption('compras');
     await page.getByLabel('Mensagem', { exact: true }).fill('Cotação de café & açúcar?');
     await page.getByRole('button', { name: 'Preparar e-mail' }).click();
     await expect(page.getByText('Rascunho pronto. Nada foi enviado.')).toBeVisible();

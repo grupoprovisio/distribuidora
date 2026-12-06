@@ -28,11 +28,12 @@ export function ContactForm() {
         <label className="text-sm font-extrabold">Contato
           <input required name="contact" maxLength={120} className={`${fieldClass} h-11`} placeholder="E-mail ou WhatsApp" />
         </label>
-        <label className="text-sm font-extrabold sm:col-span-2">Assunto
-          <select name="topic" className={`${fieldClass} h-11`} defaultValue="compras">
+        <div className="text-sm font-extrabold sm:col-span-2">
+          <label htmlFor="contact-topic">Assunto</label>
+          <select id="contact-topic" name="topic" className={`${fieldClass} h-11`} defaultValue="compras">
             {CONTACT_TOPICS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select>
-        </label>
+        </div>
         <label className="text-sm font-extrabold sm:col-span-2">Mensagem
           <textarea required name="message" maxLength={600} rows={4} className={`${fieldClass} py-3`} placeholder="Como podemos ajudar?" />
         </label>
