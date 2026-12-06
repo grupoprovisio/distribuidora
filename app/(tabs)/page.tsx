@@ -34,18 +34,18 @@ export default async function HomePage() {
               </Link>
             </nav>
 
-            <div className="relative overflow-hidden rounded-[2rem] bg-paper px-5 py-8 text-center text-forest-deep shadow-float sm:rounded-[2.5rem] sm:px-9 sm:py-10">
-            <div className="relative z-10 mx-auto max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-terra">Abasteça melhor</p>
+            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-forest to-wine px-5 py-8 text-center text-paper shadow-float ring-1 ring-champagne/25 sm:rounded-[2.5rem] sm:px-10 sm:py-11 sm:text-left">
+            <div className="relative z-10 max-w-2xl">
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-lime">Abasteça melhor</p>
               <h2 id="home-title" className="mt-3 text-3xl font-black leading-[1.05] tracking-tight sm:text-5xl">Tudo para o seu negócio continuar vendendo.</h2>
-              <p className="mx-auto mt-4 max-w-lg text-sm font-medium leading-relaxed text-muted sm:text-base">Encontre produtos, compare volumes e monte seu pedido com a praticidade de comprar pelo celular.</p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link href="/produtos" className="inline-flex h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-extrabold text-white transition-transform active:scale-95">Explorar catálogo <ArrowRight size={16} aria-hidden /></Link>
-                <Link href="/contato" className="inline-flex h-11 items-center gap-2 rounded-full bg-lime-soft px-5 text-sm font-extrabold text-forest-deep transition-colors hover:bg-lime">Falar com o comercial</Link>
+              <p className="mx-auto mt-4 max-w-lg text-sm font-medium leading-relaxed text-champagne sm:mx-0 sm:text-base">Encontre produtos, compare volumes e monte seu pedido com a praticidade de comprar pelo celular.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
+                <Link href="/produtos" className="inline-flex h-11 items-center gap-2 rounded-full bg-lime px-5 text-sm font-extrabold text-forest-deep transition-colors hover:bg-champagne focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper active:scale-95">Explorar catálogo <ArrowRight size={16} aria-hidden /></Link>
+                <Link href="/contato" className="inline-flex h-11 items-center gap-2 rounded-full bg-wine px-5 text-sm font-extrabold text-paper ring-1 ring-champagne/50 transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper">Falar com o comercial</Link>
               </div>
             </div>
-            <div aria-hidden className="absolute -right-14 -top-20 size-64 rounded-full border-[3rem] border-lime-soft/70 sm:size-80" />
-            <div aria-hidden className="absolute -bottom-28 right-24 size-52 rounded-full border-[2rem] border-terra/15" />
+            <div aria-hidden className="absolute -right-14 -top-20 size-64 rounded-full border-[3rem] border-lime/30 sm:size-80" />
+            <div aria-hidden className="absolute -bottom-28 right-24 size-52 rounded-full border-[2rem] border-champagne/15" />
             </div>
           </section>
         }
@@ -56,7 +56,7 @@ export default async function HomePage() {
             return (
               <li key={d.slug} className="shrink-0">
                 <Link href="/produtos" className="group flex w-16 flex-col items-center gap-1.5 rounded-2xl p-1 text-xs font-bold transition-transform hover:-translate-y-1 hover:text-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime sm:w-20">
-                  <span className="grid size-14 place-items-center rounded-full bg-white text-forest shadow-sm transition-all duration-200 group-hover:scale-110 group-hover:shadow-float group-active:scale-90 sm:size-16">
+                  <span className="grid size-14 place-items-center rounded-full bg-paper text-forest shadow-sm transition-all duration-200 group-hover:scale-110 group-hover:shadow-float group-active:scale-90 sm:size-16">
                     <Icon size={24} aria-hidden />
                   </span>
                   <span className="max-w-full truncate">{d.name.split(/[\s,]/)[0]}</span>
@@ -83,7 +83,7 @@ export default async function HomePage() {
             aria-hidden="true"
             className="absolute inset-0 -z-10 bg-cover bg-center"
             style={{
-              backgroundImage: `linear-gradient(115deg, rgb(8 39 31 / 88%), rgb(8 39 31 / 68%) 52%, rgb(8 39 31 / 78%)), url("${DISTRIBUTION_CENTER_IMG}")`,
+              backgroundImage: `linear-gradient(115deg, rgb(56 9 11 / 88%), rgb(56 9 11 / 68%) 52%, rgb(56 9 11 / 78%)), url("${DISTRIBUTION_CENTER_IMG}")`,
             }}
           />
           <div className="relative">
@@ -166,7 +166,7 @@ export default async function HomePage() {
               sizes="(max-width: 639px) 100vw, 1200px"
               className="absolute inset-0 -z-20 object-cover object-center transition-transform duration-700 group-hover:scale-105"
             />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#102f26]/90 via-[#102f26]/65 to-[#102f26]/20" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-deep/90 via-forest-deep/65 to-forest-deep/20" />
             <div className="flex min-h-[320px] max-w-2xl flex-col justify-center p-6 sm:min-h-[360px] sm:p-10">
               <p className="text-xs font-black uppercase tracking-[0.14em] text-lime">Para quem compra</p>
               <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Mercados, restaurantes e empresas.</h2>

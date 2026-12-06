@@ -6,7 +6,7 @@ export function SearchForm({ defaultValue = "", className = "" }: { defaultValue
     <form
       action="/buscar"
       role="search"
-      className={`flex h-11 items-center gap-2 rounded-full bg-paper pl-4 pr-1.5 text-ink shadow-card ${className}`}
+      className={`flex h-11 items-center gap-2 rounded-full bg-paper pl-4 pr-1.5 text-ink shadow-card focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-champagne ${className}`}
     >
       <Search size={18} className="shrink-0 text-muted" aria-hidden />
       <input
