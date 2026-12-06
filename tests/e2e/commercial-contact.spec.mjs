@@ -25,7 +25,7 @@ for (const width of [390, 1440]) {
     await page.getByRole('region', { name: 'Tudo para o seu negócio continuar vendendo.' })
       .getByRole('link', { name: 'Falar com o comercial' }).click();
     await expect(page).toHaveURL(/\/contato$/);
-    const address = page.getByRole('link', { name: 'contato@grupoprovisio.com', exact: true });
+    const address = page.getByRole('link', { name: /E-mail comercial.*contato@grupoprovisio\.com/i });
     await expect(address).toHaveAttribute('href', 'mailto:contato@grupoprovisio.com');
     await page.getByLabel('Nome', { exact: true }).fill('Pessoa QA');
     await page.getByLabel('Contato', { exact: true }).fill('qa@example.invalid');
