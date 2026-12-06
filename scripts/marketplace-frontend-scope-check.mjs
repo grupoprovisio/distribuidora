@@ -62,7 +62,13 @@ test("Portais privados refletem permissao QA sem habilitar compras comerciais", 
   const portal=file("components/marketplace-portal.tsx");
   for(const profile of ["comprador","fornecedor"]){
     const source=file("app/app/"+profile+"/page.tsx");
-    assert.match(source,/transactionAccessMode\(await getMarketplaceAccess\(\)\)/);
+    if (profile === "comprador") {
+      assert.match(source,/const access = await getMarketplaceAccess\(\)/);
+      assert.match(source,/myMarketplaceOrganizations\("comprador", access\)/);
+      assert.match(source,/const mode = transactionAccessMode\(access\)/);
+    } else {
+      assert.match(source,/const mode = transactionAccessMode\(await getMarketplaceAccess\(\)\)/);
+    }
     assert.match(source,/transactionMode=\{mode\}/);
   }
   assert.doesNotMatch(portal,/Homologação QA habilitada|Teste QA autorizado/);
@@ -71,15 +77,17 @@ test("Portais privados refletem permissao QA sem habilitar compras comerciais", 
   assert.match(file("lib/marketplace/qa-transaction-gate.ts"),/MARKETPLACE_TRANSACTIONS_ENABLED/);
 });
 
-test("Checkout B2B e cesta mantêm RLS, escopo QA e pagamento bloqueado", () => {
+test("Catálogo privado tem duas colunas em celular; cesta mantém RLS e separa cotação QA de cobrança", () => {
   const card=file("components/buyer-catalog-browser.tsx");
   const cart=file("components/buyer-basket-checkout.tsx");
   const api=file("app/api/marketplace/baskets/route.ts");
   const migration=file("db/migrations/0029_marketplace_quote_baskets_payment_gate.sql");
   const validation=file("lib/marketplace/basket-validation.ts");
-  assert.match(card,/grid-cols-2/);
+  assert.match(card,/className="grid grid-cols-2 [^"]*sm:grid-cols-3/);
   assert.match(card,/Minha cesta/);
-  assert.match(cart,/Solicitar cotação/);
+  assert.match(cart,/if\(scopedQuote\?mode!=="checkout":method!=="pickup"\)return/);
+  assert.match(cart,/fetch\(scopedQuote\?URL:"\/api\/marketplace\/payment"/);
+  assert.match(cart,/\{scopedQuote\?\(submitting\?"Enviando solicitação\.\.\.":"Solicitar cotação"\):\(submitting\?"Abrindo pagamento\.\.\.":"Efetuar pagamento"\)\}/);
   assert.match(cart,/buyerOrgId/);
   assert.match(api,/validateBuyerBasket/);
   assert.match(api,/marketplace_submit_quote_basket/);
@@ -261,7 +269,7 @@ test("Rotas de comparacao externa nao executam as integracoes legadas", () => {
     "app/(tabs)/buscar/page.tsx", "app/(tabs)/categorias/page.tsx",
     "app/(tabs)/ofertas/page.tsx", "app/(tabs)/promocoes/page.tsx",
     "app/(tabs)/lista/page.tsx", "app/produto/[id]/page.tsx",
-    "app/scan/page.tsx", "app/checkout/page.tsx"
+    "app/scan/page.tsx"
   ]) {
     assert.ok(file(pathname).includes('redirect("/produtos")'), pathname);
   }
@@ -277,6 +285,19 @@ test("Rotas de comparacao externa nao executam as integracoes legadas", () => {
     assert.ok(file(pathname).includes("legacyComparatorBlockedResponse()"),pathname);
   }
   assert.ok(file("lib/marketplace/legacy-block.ts").includes("status: 410"));
+});
+
+test("Checkout antigo é desativado e redireciona somente para a cesta autorizada", () => {
+  const archived = file("app/checkout/page.tsx");
+  assert.match(archived,/redirect\("\/app\/comprador\/cesta"\)/);
+  assert.doesNotMatch(archived,/fetch\(|stripe|api\/checkout/i);
+  const basket = file("app/app/comprador/cesta/page.tsx");
+  assert.match(basket,/await requireMarketplacePortal\("comprador"\)/);
+  assert.match(basket,/myMarketplaceOrganizations\("comprador",access\)/);
+  const oldApi = file("app/api/checkout/route.ts");
+  assert.match(oldApi,/reason:"legacy_checkout_disabled"/);
+  assert.match(oldApi,/status:410,headers:\{"Cache-Control":"no-store"\}/);
+  assert.doesNotMatch(oldApi,/fetch\(|https?:|StripeCheckoutSession/);
 });
 
 test("Páginas premium preservam textos, imagens e cards principais sem consulta a preços de terceiros", () => {
