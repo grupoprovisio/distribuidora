@@ -22,7 +22,7 @@ export default async function HomePage() {
     <>
       <WelcomeDialog />
       <AppHeader theme="forest" search showBrand desktopSearchOnly>
-        <section className="mb-8 mt-6 sm:mb-10 sm:mt-8" aria-labelledby="home-title">
+        <section className="mb-4 mt-6 sm:mt-8 md:mb-10" aria-labelledby="home-title">
           <nav aria-label="Escolha seu perfil" className="mx-auto mb-5 flex max-w-xl flex-wrap items-center justify-center gap-2 sm:mb-7 sm:gap-3">
             <Link href="/compradores" className="profile-link relative isolate inline-flex min-h-10 flex-1 items-center justify-center overflow-hidden rounded-full bg-lime-soft px-4 py-2 text-center text-xs font-extrabold text-forest-deep ring-1 ring-lime/50 hover:bg-lime focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime/60 sm:text-sm">
               <span className="relative z-[1]">Sou comprador</span>
@@ -41,12 +41,12 @@ export default async function HomePage() {
                 <Link href="/produtos" className="inline-flex h-11 items-center gap-2 rounded-full bg-lime px-5 text-sm font-extrabold text-forest-deep transition-colors hover:bg-champagne focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper active:scale-95">Explorar catálogo <ArrowRight size={16} aria-hidden /></Link>
                 <Link href="/contato" className="inline-flex h-11 items-center gap-2 rounded-full bg-wine px-5 text-sm font-extrabold text-paper ring-1 ring-champagne/50 transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper">Falar com o comercial</Link>
               </div>
-              <SearchForm className="mx-auto mt-4 max-w-md md:hidden [&_input]:text-base" />
             </div>
             <div aria-hidden className="absolute -right-14 -top-20 size-64 rounded-full border-[3rem] border-lime/30 sm:size-80" />
             <div aria-hidden className="absolute -bottom-28 right-24 size-52 rounded-full border-[2rem] border-champagne/15" />
           </div>
         </section>
+        <SearchForm className="mx-auto w-full max-w-md md:hidden [&_input]:text-base" />
         <ul className="no-scrollbar mx-auto mt-4 flex w-fit max-w-full gap-4 overflow-x-auto pb-1 sm:gap-8">
           {departments.map((d) => {
             const Icon = iconFor(d.name);

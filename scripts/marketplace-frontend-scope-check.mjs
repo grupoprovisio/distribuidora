@@ -306,7 +306,7 @@ test("Páginas premium preservam textos, imagens e cards principais sem consulta
  */
 test("Home, Sou comprador, Sou fornecedor, cards e fotos mantêm a identidade visual aprovada", () => {
   const approved = {
-    "app/(tabs)/page.tsx": "5455c6ab7ce32b5052659707019fd8fa7f2accca",
+    "app/(tabs)/page.tsx": "b521891be7f49c6fb3df7747c2a7673db21626ad",
     // Páginas de perfil já aprovadas e implantadas pela paleta do PR #78.
     "app/compradores/page.tsx": "2ba0454f8833ac7798306a18f96ad60b9b00c405",
     "app/fornecedores/page.tsx": "478f2534824305b67f719b02743aee1bc54f42fb",
