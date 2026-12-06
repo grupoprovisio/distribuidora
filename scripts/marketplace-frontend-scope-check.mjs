@@ -62,7 +62,13 @@ test("Portais privados refletem permissao QA sem habilitar compras comerciais", 
   const portal=file("components/marketplace-portal.tsx");
   for(const profile of ["comprador","fornecedor"]){
     const source=file("app/app/"+profile+"/page.tsx");
-    assert.match(source,/transactionAccessMode\(await getMarketplaceAccess\(\)\)/);
+    if (profile === "comprador") {
+      assert.match(source,/const access = await getMarketplaceAccess\(\)/);
+      assert.match(source,/myMarketplaceOrganizations\("comprador", access\)/);
+      assert.match(source,/const mode = transactionAccessMode\(access\)/);
+    } else {
+      assert.match(source,/const mode = transactionAccessMode\(await getMarketplaceAccess\(\)\)/);
+    }
     assert.match(source,/transactionMode=\{mode\}/);
   }
   assert.doesNotMatch(portal,/Homologação QA habilitada|Teste QA autorizado/);
@@ -71,15 +77,17 @@ test("Portais privados refletem permissao QA sem habilitar compras comerciais", 
   assert.match(file("lib/marketplace/qa-transaction-gate.ts"),/MARKETPLACE_TRANSACTIONS_ENABLED/);
 });
 
-test("Checkout B2B e cesta mantêm RLS, escopo QA e pagamento bloqueado", () => {
+test("Catálogo privado tem duas colunas em celular; cesta mantém RLS e separa cotação QA de cobrança", () => {
   const card=file("components/buyer-catalog-browser.tsx");
   const cart=file("components/buyer-basket-checkout.tsx");
   const api=file("app/api/marketplace/baskets/route.ts");
   const migration=file("db/migrations/0029_marketplace_quote_baskets_payment_gate.sql");
   const validation=file("lib/marketplace/basket-validation.ts");
-  assert.match(card,/grid-cols-2/);
+  assert.match(card,/className="grid grid-cols-2 [^"]*sm:grid-cols-3/);
   assert.match(card,/Minha cesta/);
-  assert.match(cart,/Solicitar cotação/);
+  assert.match(cart,/if\(scopedQuote\?mode!=="checkout":method!=="pickup"\)return/);
+  assert.match(cart,/fetch\(scopedQuote\?URL:"\/api\/marketplace\/payment"/);
+  assert.match(cart,/\{scopedQuote\?\(submitting\?"Enviando solicitação\.\.\.":"Solicitar cotação"\):\(submitting\?"Abrindo pagamento\.\.\.":"Efetuar pagamento"\)\}/);
   assert.match(cart,/buyerOrgId/);
   assert.match(api,/validateBuyerBasket/);
   assert.match(api,/marketplace_submit_quote_basket/);
@@ -261,7 +269,7 @@ test("Rotas de comparacao externa nao executam as integracoes legadas", () => {
     "app/(tabs)/buscar/page.tsx", "app/(tabs)/categorias/page.tsx",
     "app/(tabs)/ofertas/page.tsx", "app/(tabs)/promocoes/page.tsx",
     "app/(tabs)/lista/page.tsx", "app/produto/[id]/page.tsx",
-    "app/scan/page.tsx", "app/checkout/page.tsx"
+    "app/scan/page.tsx"
   ]) {
     assert.ok(file(pathname).includes('redirect("/produtos")'), pathname);
   }
@@ -277,6 +285,19 @@ test("Rotas de comparacao externa nao executam as integracoes legadas", () => {
     assert.ok(file(pathname).includes("legacyComparatorBlockedResponse()"),pathname);
   }
   assert.ok(file("lib/marketplace/legacy-block.ts").includes("status: 410"));
+});
+
+test("Checkout antigo é desativado e redireciona somente para a cesta autorizada", () => {
+  const archived = file("app/checkout/page.tsx");
+  assert.match(archived,/redirect\("\/app\/comprador\/cesta"\)/);
+  assert.doesNotMatch(archived,/fetch\(|stripe|api\/checkout/i);
+  const basket = file("app/app/comprador/cesta/page.tsx");
+  assert.match(basket,/await requireMarketplacePortal\("comprador"\)/);
+  assert.match(basket,/myMarketplaceOrganizations\("comprador",access\)/);
+  const oldApi = file("app/api/checkout/route.ts");
+  assert.match(oldApi,/reason:"legacy_checkout_disabled"/);
+  assert.match(oldApi,/status:410,headers:\{"Cache-Control":"no-store"\}/);
+  assert.doesNotMatch(oldApi,/fetch\(|https?:|StripeCheckoutSession/);
 });
 
 test("Páginas premium preservam textos, imagens e cards principais sem consulta a preços de terceiros", () => {
@@ -299,16 +320,13 @@ test("Páginas premium preservam textos, imagens e cards principais sem consulta
 
 
 /**
- * Contrato visual da Provisio aceito em 17/10/2026.
+ * Contratos visuais aprovados: versão anterior (17/10/2026) e paleta bordô (#78, 06/12/2026).
  * Atualizar estas impressões digitais SOMENTE quando o proprietário aprovar
  * uma alteração visual explícita nas landings públicas ou suas fotografias.
  * O hash é o SHA1 de blob Git, calculado sobre os bytes exatos do arquivo.
  */
 test("Home, Sou comprador, Sou fornecedor, cards e fotos mantêm a identidade visual aprovada", () => {
-  const approved = {
-    "app/(tabs)/page.tsx": "7eb4cfbedff14c823789902f8dd86e4cd1a5fb43",
-    "app/compradores/page.tsx": "edbb5b6e225d8fbb3d47c6506cb8f9e2321a36b7",
-    "app/fornecedores/page.tsx": "345cf55361d222d3a8842f769665373c00dde019",
+  const common = {
     "components/home-benefits.tsx": "b48c2e151075af25abea17fd570333bc6f826824",
     "components/home-marketplace-showcase.tsx": "fbdd63872fe17991822ebe927d0130582683f343",
     "components/marketplace-lead-form.tsx": "31699aad3b6b693c16342599a9a3e642f29aa0ea",
@@ -317,10 +335,36 @@ test("Home, Sou comprador, Sou fornecedor, cards e fotos mantêm a identidade vi
     "public/images/fornecedores/parceria-cozinha.png": "66bdcaf522eedd5737b1ec15120faea0b9011006",
     "public/images/provisio/chef-retrato.png": "d31bdad0dc6dcd0f59ece340f6e52342f1867ef7",
   };
-  for (const [filename,expectedSha] of Object.entries(approved)) {
+  const legacy = {
+    "app/(tabs)/page.tsx": "7eb4cfbedff14c823789902f8dd86e4cd1a5fb43",
+    "app/compradores/page.tsx": "edbb5b6e225d8fbb3d47c6506cb8f9e2321a36b7",
+    "app/fornecedores/page.tsx": "345cf55361d222d3a8842f769665373c00dde019",
+    "app/globals.css": "8e6c886df29770c4409b67a09710f34e6ee61442",
+    "app/icon.svg": "6631655f847bcfaf46e58aa62cad9455ea18abf7",
+    "app/layout.tsx": "8f082de12b66508d91f8e49fc00cb3e687cb08d5",
+    "app/manifest.ts": "af0f3cb442589eefa7c77552ef2fe513e519b76d",
+    "components/app-header.tsx": "ec479ddf58e39663859d8f19e7eb50e567365d61",
+    "components/search-form.tsx": "8bfc8d85369ce8263227dcda659473bac44fff08",
+  };
+  const burgundy = {
+    "app/(tabs)/page.tsx": "c288f5a633ad962ec84b2a825ab86774415f6655",
+    "app/compradores/page.tsx": "2ba0454f8833ac7798306a18f96ad60b9b00c405",
+    "app/fornecedores/page.tsx": "478f2534824305b67f719b02743aee1bc54f42fb",
+    "app/globals.css": "fb9e0ecbf9ac9eefff75419925fdecf17296f625",
+    "app/icon.svg": "3feb61eabd6cf46ce7cd400d809a3641626dc513",
+    "app/layout.tsx": "acdc0ddd47d4676921f0eee58d95a59749ad2f0d",
+    "app/manifest.ts": "4c93a0134d58fa6b3c1166565af8a70c43b6120f",
+    "components/app-header.tsx": "93f33b001dd4b0163fabe75e338950415377d7e1",
+    "components/search-form.tsx": "8ad42d87a1f50ff023b276beaa069076c7701bc0",
+  };
+  const sha = (filename) => {
     const bytes = readFileSync(path.join(root,filename));
-    const actual = createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
-    assert.equal(actual,expectedSha,"A identidade aprovada mudou sem autorização: "+filename);
+    return createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
+  };
+  const theme = sha("app/globals.css");
+  const approved = theme === legacy["app/globals.css"] ? legacy : burgundy;
+  for (const [filename,expectedSha] of Object.entries({...common,...approved})) {
+    assert.equal(sha(filename),expectedSha,"A identidade aprovada mudou sem autorização: "+filename);
   }
 });
 
