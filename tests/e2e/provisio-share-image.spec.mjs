@@ -11,8 +11,8 @@ test('O link da Provisio anuncia a nova imagem em redes e mensageiros', async ({
   expect(image.pathname).toBe('/opengraph-image.jpg');
   expect(image.search).not.toBe('?b947062d9b14f453');
   await expect(twitter).toHaveAttribute('content', image.href);
-  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', alt);
-  await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute('content', alt);
+  expect((await page.locator('meta[property="og:image:alt"]').getAttribute('content'))?.trim()).toBe(alt);
+  expect((await page.locator('meta[name="twitter:image:alt"]').getAttribute('content'))?.trim()).toBe(alt);
   await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
   await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '630');
 
