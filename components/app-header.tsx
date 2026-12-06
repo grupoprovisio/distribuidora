@@ -35,7 +35,7 @@ export function AppHeader({ theme = "forest", title, backHref, search, showBrand
   return (
     <header className={`${THEME[theme]} relative overflow-hidden text-white`}>
       <div className={`${WRAP} pt-[calc(env(safe-area-inset-top)+0.9rem)]`}>
-        <div className={`flex items-center ${showBrand ? "gap-2 sm:gap-5 lg:gap-8" : "gap-3"}`}>
+        <div className={`flex items-center ${showBrand ? "gap-2 max-[359px]:gap-1.5 sm:gap-5 lg:gap-8" : "gap-3"}`}>
           {backHref ? (
             <Link
               href={backHref}
@@ -49,7 +49,7 @@ export function AppHeader({ theme = "forest", title, backHref, search, showBrand
           ) : null}
 
           {search && showBrand ? (
-            <Link href="/" className="grid min-h-11 w-[clamp(5.5rem,27vw,7.5rem)] shrink-0 place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne sm:w-40 lg:w-48">
+            <Link href="/" className="grid min-h-11 w-[clamp(5.5rem,27vw,7.5rem)] shrink-0 place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne max-[359px]:w-[4.75rem] sm:w-40 lg:w-48">
               <Image
                 src="/images/provisio/marca-dourada.webp"
                 alt="Provisio Comércio e Distribuição"
