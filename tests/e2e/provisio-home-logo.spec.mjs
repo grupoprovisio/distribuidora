@@ -15,6 +15,7 @@ for (const viewport of viewports) {
     await expect(header.getByRole('link', { name: 'Provisio Comércio e Distribuição' })).toHaveAttribute('href', '/');
 
     const hero = header.getByRole('region', { name: 'Tudo para o seu negócio continuar vendendo.' });
+    await expect(hero.getByRole('search')).toHaveCount(0);
     const contact = hero.getByRole('link', { name: 'Falar com o comercial' });
     await expect(contact).toHaveAttribute('href', '/contato');
     await expect(page.getByRole('search')).toHaveCount(1);
@@ -27,12 +28,13 @@ for (const viewport of viewports) {
     expect(l.x + l.width).toBeLessThan(c.x);
 
     if (viewport.width < 768) {
-      await expect(hero.getByRole('search')).toBeVisible();
-      expect(f.y - (link.y + link.height)).toBeGreaterThanOrEqual(8);
-      expect(f.y - (link.y + link.height)).toBeLessThanOrEqual(24);
+      const frame = await hero.boundingBox();
+      const spacing = f.y - (frame.y + frame.height);
+      expect(spacing).toBeGreaterThanOrEqual(12);
+      expect(spacing).toBeLessThanOrEqual(20);
+      expect(f.y).toBeGreaterThan(link.y + link.height);
       expect(f.width).toBeGreaterThanOrEqual(240);
     } else {
-      await expect(hero.getByRole('search')).toHaveCount(0);
       expect(l.x + l.width).toBeLessThan(f.x);
       expect(f.x + f.width).toBeLessThan(c.x);
       expect(Math.abs(l.y + l.height / 2 - (f.y + f.height / 2))).toBeLessThan(2);
