@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-for (const viewport of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 1440, height: 1000 }]) {
-  test(`Home mostra a marca à esquerda da busca em ${viewport.width}px`, async ({ page }) => {
+const viewports = [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 767, height: 1024 }, { width: 768, height: 1024 }, { width: 1440, height: 1000 }];
+for (const viewport of viewports) {
+  test(`Home posiciona marca e busca em ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript(() => sessionStorage.setItem('abp:welcome:v1', '1'));
@@ -13,15 +14,30 @@ for (const viewport of [{ width: 320, height: 700 }, { width: 390, height: 844 }
     await expect(logo).toHaveJSProperty('naturalWidth', 512);
     await expect(header.getByRole('link', { name: 'Provisio Comércio e Distribuição' })).toHaveAttribute('href', '/');
 
+    const hero = header.getByRole('region', { name: 'Tudo para o seu negócio continuar vendendo.' });
+    const contact = hero.getByRole('link', { name: 'Falar com o comercial' });
+    await expect(contact).toHaveAttribute('href', '/contato');
+    await expect(page.getByRole('search')).toHaveCount(1);
     const form = header.getByRole('search');
     const field = form.getByRole('searchbox');
     const submit = form.getByRole('button', { name: 'Buscar' });
     const cart = header.getByRole('link', { name: 'Pedido' });
     for (const locator of [field, submit, cart]) await expect(locator).toBeVisible();
-    const [l, f, c] = await Promise.all([logo.boundingBox(), form.boundingBox(), cart.boundingBox()]);
-    expect(l.x + l.width).toBeLessThan(f.x);
-    expect(f.x + f.width).toBeLessThan(c.x);
-    expect(Math.abs(l.y + l.height / 2 - (f.y + f.height / 2))).toBeLessThan(2);
+    const [l, f, c, link] = await Promise.all([logo.boundingBox(), form.boundingBox(), cart.boundingBox(), contact.boundingBox()]);
+    expect(l.x + l.width).toBeLessThan(c.x);
+
+    if (viewport.width < 768) {
+      await expect(hero.getByRole('search')).toBeVisible();
+      expect(f.y - (link.y + link.height)).toBeGreaterThanOrEqual(8);
+      expect(f.y - (link.y + link.height)).toBeLessThanOrEqual(24);
+      expect(f.width).toBeGreaterThanOrEqual(240);
+    } else {
+      await expect(hero.getByRole('search')).toHaveCount(0);
+      expect(l.x + l.width).toBeLessThan(f.x);
+      expect(f.x + f.width).toBeLessThan(c.x);
+      expect(Math.abs(l.y + l.height / 2 - (f.y + f.height / 2))).toBeLessThan(2);
+      expect(f.y + f.height).toBeLessThan(link.y);
+    }
     expect(c.x + c.width).toBeLessThanOrEqual(viewport.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width + 1);
 
