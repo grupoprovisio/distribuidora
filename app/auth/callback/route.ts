@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAuthEnabled } from "@/lib/supabase/config";
-import { authRedirect, authBuyerProductRedirect } from "@/lib/supabase/auth-redirect";
+import { authRedirect, authBuyerProductRedirect, authConfirmationFailure } from "@/lib/supabase/auth-redirect";
 
 export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
@@ -14,11 +14,11 @@ export async function GET(request: NextRequest) {
   const params=request.nextUrl.searchParams;
   const code=params.get("code");
   if (!code || code.length>2048) {
-    return authRedirect("/entrar?erro=confirmacao");
+    return authConfirmationFailure(flow, productSlug);
   }
   const supabase=await createClient();
   const {error}=await supabase.auth.exchangeCodeForSession(code);
-  if (error) return authRedirect("/entrar?erro=confirmacao");
+  if (error) return authConfirmationFailure(flow, productSlug);
   // O destino e fixo. Nunca confiar em next/redirect_to do cliente.
   return flow === "buyer-product" && validProduct
     ? authBuyerProductRedirect(productSlug)

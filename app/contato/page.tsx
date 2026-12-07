@@ -29,8 +29,8 @@ export default function ContactPage() {
           <h2 className="text-xl font-extrabold">Para agilizar o atendimento</h2>
           <div className="mt-5 grid gap-3 text-sm font-semibold text-muted sm:grid-cols-3">
             <p className="rounded-2xl bg-canvas p-4">Informe sua cidade e região de entrega.</p>
-            <p className="rounded-2xl bg-canvas p-4">Diga quais categorias e volumes você compra.</p>
-            <p className="rounded-2xl bg-canvas p-4">Se já tiver uma lista, envie os SKUs ou fotos.</p>
+            <p className="rounded-2xl bg-canvas p-4">Informe quantidades, CEP e data desejada.</p>
+            <p className="rounded-2xl bg-canvas p-4">Se já tiver uma lista, inclua os códigos dos produtos.</p>
           </div>
         </section>
         <section className="mt-10" aria-label="Formulário de contato"><ContactForm /></section>

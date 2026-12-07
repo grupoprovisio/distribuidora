@@ -13,7 +13,7 @@ const disposableStock = "https://images.unsplash.com/photo-1522386914164-ae40e2d
 const cleaningProducts = "https://images.unsplash.com/photo-1577369117918-7e3785e39cb7?auto=format&fit=crop&w=1000&q=85";
 const benefits = [
   { icon: ClipboardList, title: "Compras mais organizadas", body: "Encontre informações de produtos e condições comerciais em uma experiência pensada para sua rotina." },
-  { icon: BadgeCheck, title: "Fornecedores homologados", body: "Conheça ofertas de empresas avaliadas conforme as regras da plataforma." },
+  { icon: BadgeCheck, title: "Cotação acompanhada", body: "A equipe comercial verifica as opções antes de apresentar uma proposta." },
   { icon: PackageCheck, title: "Clareza para decidir", body: "Consulte unidades, embalagens e mínimos conforme as ofertas disponibilizadas." },
 ];
 export default function CompradoresPage() {
@@ -26,7 +26,7 @@ export default function CompradoresPage() {
           <div className="max-w-[710px]"><p className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[.18em] text-lime"><UtensilsCrossed size={16} /> Provisio para compradores</p>
           <h1 id="comprador-title" className="mt-7 text-5xl font-black leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl">Sua cozinha merece uma compra <span className="text-lime">mais inteligente.</span></h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl">Mais clareza na escolha dos insumos, mais organização no abastecimento e mais tempo para você cuidar do que faz melhor.</p>
-          <div className="mt-9 flex flex-wrap gap-3"><a href="#interesse" className="inline-flex items-center gap-2 rounded-full bg-lime px-7 py-4 text-sm font-extrabold text-forest hover:bg-white">Quero comprar com a Provisio <ArrowRight size={18}/></a><a href="#como-funciona" className="rounded-full border border-white/70 px-7 py-4 text-sm font-bold text-white hover:bg-white/10">Como funciona</a></div>
+          <div className="mt-9 flex flex-wrap gap-3"><a href="#interesse" className="inline-flex items-center gap-2 rounded-full bg-lime px-7 py-4 text-sm font-extrabold text-forest hover:bg-white">Pedir cotação <ArrowRight size={18}/></a><a href="#como-funciona" className="rounded-full border border-white/70 px-7 py-4 text-sm font-bold text-white hover:bg-white/10">Como funciona</a></div>
           <p className="mt-6 text-xs text-white/75">Para restaurantes, bares, hotéis e negócios de alimentação.</p></div>
         </div>
       </section>
@@ -43,11 +43,11 @@ export default function CompradoresPage() {
       <section id="como-funciona" className={`${WRAP} grid scroll-mt-20 items-center gap-12 py-20 sm:py-28 lg:grid-cols-2`} aria-labelledby="como-title">
         <div role="img" aria-label="Estoque de embalagens descartáveis para alimentos" className="min-h-[400px] rounded-[2rem] bg-cover bg-center shadow-xl sm:min-h-[510px]" style={{backgroundImage:`url("${disposableStock}")`}}/>
         <div><p className="text-xs font-black uppercase tracking-[.2em] text-terra">Simples desde o início</p><h2 id="como-title" className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Menos tempo comprando. Mais tempo criando.</h2>
-          <div className="mt-9 space-y-7">{[["01","Conte sobre seu negócio","Apresente sua operação e seu interesse comercial."],["02","Conheça as possibilidades","Descubra a proposta de catálogo B2B e condições comerciais."],["03","Prepare seu abastecimento","Organize sua rotina com informações mais claras."]].map(([n,t,b])=><div key={n} className="flex gap-5"><span className="text-2xl font-black text-terra">{n}</span><div><h3 className="text-lg font-extrabold">{t}</h3><p className="mt-2 text-sm leading-7 text-muted">{b}</p></div></div>)}</div>
-          <a href="#interesse" className="mt-9 inline-flex items-center gap-2 rounded-full bg-forest px-7 py-4 text-sm font-extrabold text-white hover:bg-wine">Tenho interesse <ArrowRight size={18}/></a>
+          <div className="mt-9 space-y-7">{[["01","Envie sua lista","Informe os produtos, as quantidades, o CEP e a data desejada."],["02","Receba uma cotação","A equipe comercial confere preço, disponibilidade, frete e prazo antes de confirmar a proposta."],["03","Confira antes de aceitar","A cotação informa quem emite a nota fiscal e quem entrega. Pedir cotação não gera cobrança."]].map(([n,t,b])=><div key={n} className="flex gap-5"><span className="text-2xl font-black text-terra">{n}</span><div><h3 className="text-lg font-extrabold">{t}</h3><p className="mt-2 text-sm leading-7 text-muted">{b}</p></div></div>)}</div>
+          <a href="#interesse" className="mt-9 inline-flex items-center gap-2 rounded-full bg-forest px-7 py-4 text-sm font-extrabold text-white hover:bg-wine">Pedir cotação <ArrowRight size={18}/></a>
         </div>
       </section>
-      <section className="bg-forest py-16 text-white"><div className={`${WRAP} flex flex-wrap items-center justify-between gap-8`}><div><p className="text-xs font-black uppercase tracking-[.2em] text-lime">Provisio para negócios</p><h2 className="mt-3 max-w-2xl text-3xl font-black sm:text-4xl">Uma nova relação com o abastecimento começa aqui.</h2></div><a href="#interesse" className="inline-flex items-center gap-2 rounded-full bg-lime px-7 py-4 text-sm font-extrabold text-forest">Saiba mais <ArrowRight size={18}/></a></div></section>
+      <section className="bg-forest py-16 text-white"><div className={`${WRAP} flex flex-wrap items-center justify-between gap-8`}><div><p className="text-xs font-black uppercase tracking-[.2em] text-lime">Provisio para negócios</p><h2 className="mt-3 max-w-2xl text-3xl font-black sm:text-4xl">Uma nova relação com o abastecimento começa aqui.</h2></div><a href="#interesse" className="inline-flex items-center gap-2 rounded-full bg-lime px-7 py-4 text-sm font-extrabold text-forest">Pedir cotação <ArrowRight size={18}/></a></div></section>
       <section id="interesse" className={`${WRAP} scroll-mt-20 py-20`} aria-label="Formulário de interesse"><MarketplaceLeadForm role="comprador"/></section>
     </main><SiteFooter/><FloatingNav/>
   </div>;

@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+
+for (const width of [390, 1440]) {
+  test(`Cotação assistida é explicada em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/compradores');
+    await page.getByRole('link', { name: 'Pedir cotação', exact: true }).first().click();
+    await expect(page).toHaveURL(/#interesse$/);
+    await expect(page.getByRole('region', { name: 'Formulário de interesse' })).toBeVisible();
+    await expect(page.getByText(/quem emite a nota fiscal e quem entrega/)).toBeVisible();
+    await expect(page.getByText(/Pedir cotação não gera cobrança/)).toBeVisible();
+    await page.goto('/fornecedores');
+    await page.getByRole('link', { name: 'Apresentar minha empresa', exact: true }).first().click();
+    await expect(page).toHaveURL(/#interesse$/);
+    await expect(page.getByRole('region', { name: 'Interesse de fornecedores' })).toBeVisible();
+    await expect(page.getByText(/Este contato não cria conta nem publica produtos/)).toBeVisible();
+  });
+
+  test(`Falha em link de login ou recuperação orienta o usuário em ${width}px`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/entrar');
+    await expect(page.getByRole('button', { name: 'E-mail e senha' })).toHaveAttribute('aria-pressed', 'true');
+    await page.goto('/auth/callback?flow=buyer-product&produto=papel-qa');
+    await expect(page).toHaveURL(/\/entrar\?erro=confirmacao&produto=papel-qa$/);
+    await expect(page.locator('main').getByRole('alert')).toHaveText(/Peça um novo link por e-mail/);
+    await expect(page.getByRole('button', { name: 'Link por e-mail' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText(/produto que você escolheu/)).toBeVisible();
+    await page.getByRole('button', { name: 'E-mail e senha' }).click();
+    await expect(page.getByLabel('Senha', { exact: true })).toBeVisible();
+    await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
+    const malformed = await request.get('/auth/callback?flow=buyer-product&produto=proibido%2Ffora', { maxRedirects: 0 });
+    expect(malformed.headers().location).toBe('/entrar?erro=confirmacao');
+    await page.goto('/auth/callback?flow=recovery');
+    await expect(page).toHaveURL(/\/recuperar-acesso\?erro=confirmacao$/);
+    await expect(page.locator('main').getByRole('alert')).toHaveText(/Solicite um novo abaixo/);
+    await page.goto('/entrar?erro=sem-significado');
+    await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
+  });
+}
