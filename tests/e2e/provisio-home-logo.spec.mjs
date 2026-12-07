@@ -46,10 +46,26 @@ for (const viewport of viewports) {
     await field.fill('papel');
     const sent = page.waitForRequest(req => {
       const url = new URL(req.url());
-      return req.method() === 'GET' && url.pathname === '/buscar' && url.searchParams.get('q') === 'papel';
+      return req.method() === 'GET' && url.pathname === '/produtos' && url.searchParams.get('busca') === 'papel';
     });
     await submit.click();
     await sent;
-    await expect(page).toHaveURL(/\/produtos$/);
+    await expect(page).toHaveURL(url => url.pathname === '/produtos' && url.searchParams.get('busca') === 'papel');
+    await expect(page.getByRole('searchbox', { name: 'Buscar produto' })).toHaveValue('papel');
   });
 }
+
+test('Busca pública mantém espaços e acentos e permite limpar o filtro', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('abp:welcome:v1', '1'));
+  await page.goto('/');
+  const term = 'Sabão teste sem correspondência 9d38';
+  const field = page.getByRole('searchbox', { name: 'Buscar por nome do produto' });
+  await field.fill(term);
+  await field.press('Enter');
+  await expect(page).toHaveURL(url => url.pathname === '/produtos' && url.searchParams.get('busca') === term);
+  await expect(page.getByRole('searchbox', { name: 'Buscar produto' })).toHaveValue(term);
+  await expect(page.getByRole('heading', { name: 'Nenhum produto encontrado' })).toBeVisible();
+  await page.getByRole('link', { name: 'Limpar busca' }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/produtos' && !url.searchParams.has('busca'));
+  await expect(page.getByRole('searchbox', { name: 'Buscar produto' })).toHaveValue('');
+});
