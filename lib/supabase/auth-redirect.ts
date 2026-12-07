@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const destinations = ["/entrar", "/entrar?erro=confirmacao", "/redefinir-senha", "/app"] as const;
+const destinations = ["/entrar", "/entrar?erro=confirmacao", "/recuperar-acesso?erro=confirmacao", "/redefinir-senha", "/app"] as const;
 type AuthDestination = typeof destinations[number];
 const allowedDestinations = new Set<string>(destinations);
 
@@ -17,6 +17,15 @@ export function authRedirect(destination: AuthDestination): NextResponse {
       "Cache-Control": "private, no-store",
     },
   });
+}
+
+export function authConfirmationFailure(flow: string | null, productSlug: string): NextResponse {
+  if (flow === "recovery") return authRedirect("/recuperar-acesso?erro=confirmacao");
+  const response = authRedirect("/entrar?erro=confirmacao");
+  if (flow === "buyer-product" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(productSlug) && productSlug.length <= 160) {
+    response.headers.set("Location", "/entrar?erro=confirmacao&produto=" + encodeURIComponent(productSlug));
+  }
+  return response;
 }
 
 /** Redirecionamento pós-login limitado a um slug de produto validado. */

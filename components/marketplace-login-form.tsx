@@ -6,14 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 
 type Method = "senha" | "link";
 
-export function MarketplaceLoginForm({ productSlug = "" }: { productSlug?: string }) {
+export function MarketplaceLoginForm({ productSlug = "", confirmationFailed = false }: { productSlug?: string; confirmationFailed?: boolean }) {
   const router = useRouter();
-  const [method, setMethod] = useState<Method>("senha");
+  const [method, setMethod] = useState<Method>(confirmationFailed ? "link" : "senha");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(confirmationFailed ? "Não foi possível abrir este link. Peça um novo link por e-mail." : "");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

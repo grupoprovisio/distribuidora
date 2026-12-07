@@ -48,7 +48,7 @@ export default function FornecedoresPage() {
       <h1 id="supplier-hero" className="mt-7 max-w-[770px] text-[clamp(2.8rem,5.2vw,5.2rem)] font-black leading-[1.04] tracking-[-.045em]">Seu produto merece chegar a <span className="text-lime">mais cozinhas.</span></h1>
       <p className="mt-7 max-w-xl text-base leading-8 text-white/85 sm:text-xl">A Provisio aproxima fornecedores de restaurantes e outros negócios de alimentação. Mais visibilidade para sua oferta e relações comerciais construídas com transparência.</p>
       <div className="mt-9 flex flex-wrap gap-3">
-       <a href="#interesse" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-lime px-7 py-4 text-sm font-extrabold text-forest transition hover:bg-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-lime">Quero ser fornecedor <ArrowRight size={18} aria-hidden="true"/></a>
+       <a href="#interesse" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-lime px-7 py-4 text-sm font-extrabold text-forest transition hover:bg-white focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-lime">Apresentar minha empresa <ArrowRight size={18} aria-hidden="true"/></a>
        <a href="#como-funciona" className="inline-flex min-h-12 items-center rounded-full border border-white/60 px-7 py-4 text-sm font-bold transition hover:bg-white/10">Como funciona</a>
       </div>
      </div>
@@ -63,7 +63,7 @@ export default function FornecedoresPage() {
        <p className="flex items-center gap-3"><Check size={18} className="shrink-0 text-lime"/> Conexão com o setor alimentício</p>
       </div>
       <a href="#interesse" className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-lime px-4 py-4 text-sm font-extrabold text-forest transition hover:bg-white">Apresentar minha empresa <ArrowRight size={17} aria-hidden="true"/></a>
-      <p className="mt-3 text-center text-[11px] leading-5 text-white/65">Interesse demonstrativo; cadastro público e vendas reais ainda não habilitados.</p>
+      <p className="mt-3 text-center text-[11px] leading-5 text-white/65">Este contato não cria conta nem publica produtos. Nossa equipe avalia a parceria antes de avançar.</p>
      </aside>
     </div>
    </section>
@@ -91,7 +91,7 @@ export default function FornecedoresPage() {
 
    <section className="bg-lime-soft py-20 sm:py-24" aria-labelledby="supplier-standards"><div className={WRAP}><p className="text-xs font-black uppercase tracking-[.2em] text-terra">Pensado para o mercado B2B</p><h2 id="supplier-standards" className="mt-3 max-w-4xl text-3xl font-black tracking-[-.03em] sm:text-5xl">Crescimento com responsabilidade, do primeiro contato ao último pedido.</h2><div className="mt-9 grid gap-4 md:grid-cols-3">{[{icon:BadgeCheck,title:"Homologação responsável",text:"Identificação e avaliação antes da oferta comercial."},{icon:ClipboardList,title:"Informações completas",text:"Embalagem, quantidade e condições claras para quem compra."},{icon:Handshake,title:"Parcerias sustentáveis",text:"Propostas comerciais conectadas à capacidade real de atendimento."}].map(({icon:Icon,title,text})=><div key={title} className="rounded-2xl bg-paper p-7"><Icon size={27} className="text-forest" aria-hidden="true"/><h3 className="mt-5 text-xl font-bold">{title}</h3><p className="mt-3 text-sm leading-7 text-muted">{text}</p></div>)}</div></div></section>
 
-   <section className="bg-forest-deep py-20 text-center text-white"><div className={WRAP}><p className="text-xs font-black uppercase tracking-[.2em] text-lime">O próximo passo</p><h2 className="mx-auto mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">Pronto para levar sua oferta a <span className="text-lime">novas oportunidades?</span></h2><p className="mx-auto mt-5 max-w-2xl leading-8 text-white/75">Apresente sua empresa e participe da construção de uma cadeia de abastecimento mais conectada.</p><a href="#interesse" className="mt-8 inline-flex items-center gap-2 rounded-full bg-lime px-8 py-4 text-sm font-extrabold text-forest transition hover:bg-white">Quero ser fornecedor <ArrowRight size={18} aria-hidden="true"/></a></div></section>
+   <section className="bg-forest-deep py-20 text-center text-white"><div className={WRAP}><p className="text-xs font-black uppercase tracking-[.2em] text-lime">O próximo passo</p><h2 className="mx-auto mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">Pronto para levar sua oferta a <span className="text-lime">novas oportunidades?</span></h2><p className="mx-auto mt-5 max-w-2xl leading-8 text-white/75">Apresente sua empresa e participe da construção de uma cadeia de abastecimento mais conectada.</p><a href="#interesse" className="mt-8 inline-flex items-center gap-2 rounded-full bg-lime px-8 py-4 text-sm font-extrabold text-forest transition hover:bg-white">Apresentar minha empresa <ArrowRight size={18} aria-hidden="true"/></a></div></section>
    <section id="interesse" aria-label="Interesse de fornecedores" className={`${WRAP} scroll-mt-20 py-20`}><MarketplaceLeadForm role="fornecedor"/></section>
   </main>
   <SiteFooter/><FloatingNav/>
