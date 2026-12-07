@@ -1,9 +1,10 @@
 "use client";
 
-import { Mail, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { useState } from "react";
 import { track } from "@/lib/analytics";
-import { COMMERCIAL_EMAIL, CONTACT_TOPICS, prepareContactEmail } from "@/lib/commercial-contact";
+import { CommercialEmailDraft } from "@/components/commercial-email-draft";
+import { CONTACT_TOPICS, prepareContactEmail } from "@/lib/commercial-contact";
 
 const fieldClass = "mt-1 w-full rounded-2xl bg-white px-4 text-sm font-semibold text-ink outline-none focus-visible:ring-4 focus-visible:ring-lime/40";
 
@@ -20,7 +21,7 @@ export function ContactForm() {
     }} className="rounded-3xl bg-forest p-6 text-white sm:p-8">
       <p className="text-xs font-black uppercase tracking-[0.14em] text-lime">Fale com a equipe</p>
       <h2 className="mt-2 text-2xl font-black">Qual é o assunto?</h2>
-      <p className="mt-2 text-sm leading-relaxed">Preencha os dados para montar um rascunho. Depois, abra seu aplicativo de e-mail e envie por lá.</p>
+      <p className="mt-2 text-sm leading-relaxed">Preencha os dados para montar um rascunho. Depois, envie pelo aplicativo de e-mail ou copie o rascunho para enviar pelo navegador.</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-extrabold">Nome
           <input required name="name" autoComplete="name" maxLength={100} className={`${fieldClass} h-11`} placeholder="Seu nome" />
@@ -42,15 +43,7 @@ export function ContactForm() {
         Preparar e-mail <Send size={15} aria-hidden />
       </button>
       {error && <p role="alert" className="mt-4 text-sm">Preencha seu nome, contato e mensagem para continuar.</p>}
-      {draft && (
-        <div className="mt-5 rounded-2xl bg-lime-soft p-4 text-sm text-forest-deep">
-          <p role="status">Rascunho pronto. Nada foi enviado.</p>
-          <a href={draft.href} onClick={() => track("contact_email_click", { source: "contact_form", topic: draft.category })} className="mt-2 inline-flex min-h-11 items-center gap-2 font-extrabold underline underline-offset-4">
-            <Mail size={16} aria-hidden /> Abrir no aplicativo de e-mail
-          </a>
-          <p>Se preferir, copie <strong className="break-all">{COMMERCIAL_EMAIL}</strong> e escreva pelo seu webmail.</p>
-        </div>
-      )}
+      {draft && <CommercialEmailDraft draft={draft} onOpen={() => track("contact_email_click", { source: "contact_form", topic: draft.category })} />}
     </form>
   );
 }
