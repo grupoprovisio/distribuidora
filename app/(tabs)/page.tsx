@@ -8,6 +8,9 @@ import { HomeMarketplaceShowcase } from "@/components/home-marketplace-showcase"
 import { WelcomeDialog } from "@/components/welcome-dialog";
 import { iconFor } from "@/lib/categories";
 import { WRAP } from "@/lib/ui";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
+
+export const generateMetadata = publicPageMetadata("/");
 
 // Fotos históricas das peças institucionais; sem uso como ofertas ou preços.
 const ARROZ_IMG = "https://atacadaobr.vteximg.com.br/arquivos/ids/1508408-300-auto/m.jpg.jpg";
