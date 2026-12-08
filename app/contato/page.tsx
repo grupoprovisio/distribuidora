@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { Mail } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { ContactForm } from "@/components/contact-form";
@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { COMMERCIAL_EMAIL } from "@/lib/commercial-contact";
 import { WRAP } from "@/lib/ui";
 
-export const metadata: Metadata = { title: "Contato · Distribuidora" };
+export const generateMetadata = publicPageMetadata("/contato", { title: "Contato · Distribuidora" });
 
 export default function ContactPage() {
   return (
