@@ -121,6 +121,13 @@ export default async function ProductsPage({searchParams}:{
           <PackageSearch size={32} className="mx-auto text-forest" aria-hidden/>
           <h3 className="mt-3 text-lg font-black text-forest-deep">Nenhum produto encontrado</h3>
           <p className="mt-2 text-sm text-muted">Tente buscar outro nome ou limpe a pesquisa para ver os produtos disponíveis.</p>
+          {search&&page===1&&<>
+            <p className="mt-3 text-sm text-muted">Você também pode enviar sua lista para o comercial verificar disponibilidade, frete e prazo.</p>
+            <a href="/compradores#interesse" referrerPolicy="no-referrer"
+              className="mt-4 inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full bg-forest px-5 text-sm font-extrabold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest">
+              Pedir cotação <ArrowRight size={16} aria-hidden/>
+            </a>
+          </>}
         </div>}
         {!error&&<nav aria-label="Páginas do catálogo" className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm font-bold text-forest">
           <span>Página {page}</span>
