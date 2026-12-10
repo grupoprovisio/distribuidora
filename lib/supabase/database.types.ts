@@ -1,3 +1,5 @@
+import type { ProcurementTables } from "./procurement.types";
+
 // Base gerada a partir do Supabase Provisio em 2026-10-17.
 // Tipagem versionada conforme SQL 0001-0024; 0024 exige homologacao antes de liberar logistica.
 // Regerar a partir do projeto Supabase apos validar a implantacao.
@@ -765,7 +767,7 @@ export type Database = {
           },
         ]
       }
-    }
+    } & ProcurementTables
     Views: {
       [_ in never]: never
     }
