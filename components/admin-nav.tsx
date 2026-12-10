@@ -10,6 +10,7 @@ const ITEMS = [
   ["/admin/marketplace/solicitacoes", "Pedidos de cadastro", ListChecks],
   ["/admin/marketplace/progresso", "Progresso do projeto", ChartNoAxesCombined],
   ["/admin/marketplace/prontidao", "Prontidão", Activity],
+  ["/admin/marketplace/compras", "Compras e Cotações", ClipboardList],
   ["/admin/marketplace/cadastro", "Cadastrar produtos", PackageSearch],
   ["/produtos", "Produtos autorizados", PackageSearch],
   ["/seguranca/mfa", "Segundo fator", ShieldCheck],

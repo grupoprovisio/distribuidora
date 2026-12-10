@@ -54,3 +54,4 @@ jobs:
           done
           psql -X -v ON_ERROR_STOP=1 -f scripts/sql-test/catalog-p1-isolation-local.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/sql-test/catalog-p1-rpcs-review-local.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/sql-test/procurement-private.sql
