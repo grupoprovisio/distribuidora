@@ -32,7 +32,7 @@ async function verifyAdmin(page) {
 }
 async function quote(page,supplier,sku,pack,price) {
   const form=page.locator("form").filter({has:page.getByRole("button",{name:"Salvar cotação interna",exact:true})});
-  await form.getByLabel("Fornecedor",{exact:true}).selectOption(supplier);
+  await form.locator('[name="supplier_org_id"]').selectOption(supplier);
   await form.getByLabel("Código do produto no fornecedor").fill(sku);
   await form.getByLabel("Conteúdo por embalagem (un)").fill(pack);
   await form.getByLabel("Preço por embalagem (R$)").fill(price);
@@ -62,6 +62,7 @@ test("Compras internas: cadastro, foto, dois fornecedores, frete revisado, marge
   async function ownPage(width) {
     const ctx=await browser.newContext({baseURL:BASE_URL,viewport:{width,height:900},locale:"pt-BR",reducedMotion:"reduce"});
     contexts.push(ctx);
+    ctx.setDefaultTimeout(12000);
     await ctx.route("**/*",route=>new URL(route.request().url()).hostname==="127.0.0.1"?route.continue():route.abort());
     return ctx.newPage();
   }
@@ -94,6 +95,7 @@ test("Compras internas: cadastro, foto, dois fornecedores, frete revisado, marge
     expect(noImage.status()).toBe(307);
     await quote(page,ORGS.supplierA,"PROC-A","24","12,00");
     await quote(page,ORGS.supplierB,"PROC-B","48","20,00");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await choose(page,"PROC-B","48");
     await page.getByRole("link",{name:"Abrir lista de compras"}).click();
     await expect(page.getByText("48 un; compra", {exact:false})).toBeVisible();
