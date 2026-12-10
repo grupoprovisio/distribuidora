@@ -45,7 +45,10 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <div className={`${WRAP} flex flex-col gap-2 py-5 text-xs font-semibold text-muted sm:flex-row sm:items-center sm:justify-between`}>
-          <span>Grupo Provisio · Distribuidora e marketplace B2B</span>
+          <div className="flex flex-col gap-1">
+            <span>Grupo Provisio · Distribuidora e marketplace B2B</span>
+            <span className="whitespace-nowrap">CNPJ: 70.519.959/0001-13</span>
+          </div>
           <span className="flex flex-wrap gap-x-3 gap-y-1">
             <Link href="/privacidade" className="hover:text-forest">Privacidade</Link>
             <Link href="/termos-marketplace" className="hover:text-forest">Termos do marketplace</Link>
