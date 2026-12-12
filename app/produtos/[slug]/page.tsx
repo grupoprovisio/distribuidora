@@ -67,6 +67,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             Consultar preço e cotar <ArrowRight size={17} aria-hidden />
           </Link>
           <p className="mt-3 text-center text-xs text-muted">Acesso empresarial necessário para visualizar ofertas.</p>
+          <div className="mt-5 border-t border-line pt-4">
+            <p className="text-sm leading-relaxed text-muted">
+              Ainda não tem acesso? Informe o nome do produto, a quantidade e o CEP para a equipe conferir disponibilidade, frete e prazo.
+            </p>
+            <a href="/compradores#interesse" referrerPolicy="no-referrer"
+              className="mt-2 inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg text-sm font-extrabold text-forest underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest">
+              Pedir cotação sem entrar <ArrowRight size={16} aria-hidden />
+            </a>
+          </div>
         </div>
       </article>
     </main>
