@@ -3,6 +3,7 @@ import { AppHeader } from "@/components/app-header";
 import { BuyerBasketCheckout } from "@/components/buyer-basket-checkout";
 import { SiteFooter } from "@/components/site-footer";
 import { requireMarketplacePortal } from "@/lib/marketplace/session";
+import { transactionAccessMode } from "@/lib/marketplace/qa-transaction-gate";
 import { myMarketplaceOrganizations } from "@/lib/marketplace/my-organizations";
 import { WRAP } from "@/lib/ui";
 
@@ -22,7 +23,8 @@ export default async function BuyerBasketPage({
     <main className={WRAP+" animate-page-in py-8 sm:py-12"}>
       <h1 className="mb-6 text-3xl font-black text-forest-deep sm:text-4xl">Minha cesta</h1>
       {orgId&&!summary.error?
-        <BuyerBasketCheckout userId={access.userId} buyerOrgId={orgId} region={region} mode="basket"/>:
+        <BuyerBasketCheckout userId={access.userId} buyerOrgId={orgId} region={region} mode="basket"
+          quoteReviewEnabled={transactionAccessMode(access)==="qa"}/>:
         <p role="alert" className="rounded-2xl bg-paper p-5 text-sm text-muted">
           Sua empresa compradora não está disponível nesta sessão.
         </p>}
