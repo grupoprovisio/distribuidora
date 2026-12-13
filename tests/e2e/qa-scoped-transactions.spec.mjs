@@ -378,7 +378,9 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
     await page.getByLabel('CEP de entrega').fill('01001000');
     await page.getByRole('button',{name:'Calcular frete'}).click();
     await expect(page.getByText('R$ 14,90',{exact:false}).first()).toBeVisible();
-    await expect(page.getByText('2–4 dias úteis',{exact:false})).toBeVisible();
+    await expect(page.getByRole('region',{name:'Entrega ou retirada'})
+      .getByText('2–4 dias úteis estimados',{exact:true})).toBeVisible();
+    await expect(page.getByText('Entrega estimada: 2–4 dias úteis.',{exact:true})).toBeVisible();
     await page.getByRole('link',{name:/Revisar solicitação/}).click();
     const addressSummary=page.getByRole('region',{name:'Destinatário e endereço'});
     await expect(addressSummary.getByText(/Sala QA 2/)).toBeVisible();
