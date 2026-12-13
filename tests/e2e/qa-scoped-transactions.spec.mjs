@@ -312,9 +312,11 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
       const retry=await pages.buyerA.evaluate(async payload=>{
         const res=await fetch('/api/marketplace/baskets',{method:'POST',credentials:'same-origin',
           headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-        return {status:res.status,...await res.json()};
+        return {httpStatus:res.status,body:await res.json()};
       },response.request().postDataJSON());
-      expect(retry).toMatchObject({status:201,id:receipt.id,paymentStatus:'unpaid'});
+      expect(retry).toMatchObject({httpStatus:201,body:{
+        ok:true,id:receipt.id,status:'submitted',paymentStatus:'unpaid',
+      }});
     }finally{
       await pages.buyerA.unroute('**/api/marketplace/payment',blockPayment);
     }
