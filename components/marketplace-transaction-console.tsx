@@ -59,9 +59,9 @@ const hydratedOnClient=()=>true;
 const hydratedOnServer=()=>false;
 
 export function TransactionConsole({
-  mode, organizations, initialOffer="",initialRegion="BR-SP",
+  mode, organizations, initialOffer="",initialRegion="BR-SP",allowBuyerCancellation=true,
 }: {
-  mode:Mode;organizations?:Org[];initialOffer?:string;initialRegion?:string;
+  mode:Mode;organizations?:Org[];initialOffer?:string;initialRegion?:string;allowBuyerCancellation?:boolean;
 }) {
   const [quotes,setQuotes]=useState<Quote[]>([]);
   const [proposals,setProposals]=useState<Proposal[]>([]);
@@ -354,7 +354,7 @@ export function TransactionConsole({
             <button type="button" disabled={busy} onClick={()=>advanceShipping(order,"dispatch")} className="min-h-11 rounded-full bg-forest px-5 text-sm font-extrabold text-white disabled:opacity-50">Confirmar expedição</button>}
           {mode==="supplier_orders"&&shipment?.status==="in_transit"&&
             <button type="button" disabled={busy} onClick={()=>advanceShipping(order,"deliver")} className="min-h-11 rounded-full bg-forest px-5 text-sm font-extrabold text-white disabled:opacity-50">Registrar entrega</button>}
-          {mode==="buyer_orders"&&order.status==="awaiting_supplier_confirmation"&&
+          {mode==="buyer_orders"&&allowBuyerCancellation&&order.status==="awaiting_supplier_confirmation"&&
             <button type="button" disabled={busy} onClick={()=>transition(order,"buyer_cancel")} className="min-h-11 rounded-full border border-line px-5 text-sm font-extrabold text-forest disabled:opacity-50">Cancelar solicitação</button>}
         </div>
       </li>;})}</ul>:<p role="status" className="mt-6 rounded-2xl bg-canvas p-7 text-sm text-muted">Nenhuma solicitação de pedido encontrada.</p>)}

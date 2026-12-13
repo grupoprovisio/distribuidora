@@ -72,7 +72,13 @@ export function useBuyerBasket(userId:string,orgId:string,region:string){
     return save(key,values);
   },[key]);
   const clear=useCallback(()=>save(key,[]),[key]);
+  const clearIfUnchanged=useCallback((submitted:Pick<BasketItem,"offerId"|"quantity">[])=>{
+    const now=parse(current(key));
+    const expected=new Map(submitted.map(row=>[row.offerId,row.quantity]));
+    if(now.length!==submitted.length||!now.every(row=>expected.get(row.offerId)===row.quantity))return false;
+    return save(key,[]);
+  },[key]);
   const count=items.reduce((n,item)=>n+item.quantity,0);
-  return {items,count,distinctCount:items.length,setQuantity,clear,
+  return {items,count,distinctCount:items.length,setQuantity,clear,clearIfUnchanged,
     getQuantity:(id:string)=>items.find(item=>item.offerId===id)?.quantity??0};
 }

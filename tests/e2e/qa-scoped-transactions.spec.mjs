@@ -289,11 +289,39 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
     await pages.buyerA.getByRole('link',{name:/Minha cesta/}).first().click();
     await expect(pages.buyerA.getByRole('heading',{name:'Minha cesta'}).last()).toBeVisible();
     await expect(pages.buyerA.getByText('QA segundo produto')).toBeVisible();
-    await pages.buyerA.getByRole('link',{name:/Revisar solicitação/}).click();
-    await expect(pages.buyerA.getByRole('button',{name:/Solicitar cotação/})).toBeEnabled();
-    await pages.buyerA.getByRole('radio',{name:/Retirar no local/}).check();
-    await pages.buyerA.getByRole('button',{name:/Solicitar cotação/}).click();
-    await pages.buyerA.waitForURL(/\/app\/comprador\/solicitacoes\?enviada=/);
+    await expect(pages.buyerA.getByRole('button',{name:'Efetuar pagamento',exact:true})).toBeVisible();
+    const paymentsBefore=rows('select count(*) as n from public.marketplace_payment_orders')[0].n;
+    const paymentCalls=[];
+    const blockPayment=route=>{paymentCalls.push(route.request().url());return route.abort();};
+    await pages.buyerA.route('**/api/marketplace/payment',blockPayment);
+    try {
+      await pages.buyerA.getByRole('link',{name:'Revisar solicitação sem pagar',exact:true}).click();
+      await expect(pages.buyerA.getByRole('heading',{name:'Revisar solicitação de cotação'})).toBeVisible();
+      await expect(pages.buyerA.getByRole('button',{name:'Efetuar pagamento',exact:true})).toHaveCount(0);
+      await expect(pages.buyerA.getByRole('button',{name:'Solicitar cotação',exact:true})).toBeEnabled();
+      await pages.buyerA.getByRole('radio',{name:/Retirar no local/}).check();
+      const responsePromise=pages.buyerA.waitForResponse(response=>
+        new URL(response.url()).pathname==='/api/marketplace/baskets'&&
+        response.request().method()==='POST'&&response.request().postDataJSON()?.action==='submit');
+      await pages.buyerA.getByRole('button',{name:'Solicitar cotação',exact:true}).click();
+      const response=await responsePromise;
+      const receipt=await response.json();
+      expect(response.status()).toBe(201);
+      expect(receipt.paymentStatus).toBe('unpaid');
+      await pages.buyerA.waitForURL(/\/app\/comprador\/solicitacoes\?enviada=/);
+      const retry=await pages.buyerA.evaluate(async payload=>{
+        const res=await fetch('/api/marketplace/baskets',{method:'POST',credentials:'same-origin',
+          headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        return {httpStatus:res.status,body:await res.json()};
+      },response.request().postDataJSON());
+      expect(retry).toMatchObject({httpStatus:201,body:{
+        ok:true,id:receipt.id,status:'submitted',paymentStatus:'unpaid',
+      }});
+    }finally{
+      await pages.buyerA.unroute('**/api/marketplace/payment',blockPayment);
+    }
+    expect(paymentCalls).toEqual([]);
+    expect(rows('select count(*) as n from public.marketplace_payment_orders')[0].n).toBe(paymentsBefore);
     await expect(pages.buyerA.getByText('Solicitação registrada.',{exact:false})).toBeVisible();
     const baskets=rows(`select b.id,b.payment_status,b.fulfillment_method,
       (select count(*) from public.quote_requests q where q.basket_id=b.id) as lines
@@ -325,6 +353,9 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
       return r.status;
     });
     expect(buyerB).toBe(503);
+    await pages.buyerB.goto('/app/comprador/solicitacoes/revisar');
+    await expect(pages.buyerB.getByText('A revisão sem cobrança não está disponível para esta conta.')).toBeVisible();
+    await expect(pages.buyerB.getByRole('button',{name:'Solicitar cotação',exact:true})).toHaveCount(0);
   });
 
   test('05 — cadastro editável, frete real de tabela por CEP e endereço persistido na cotação',async()=>{
@@ -343,12 +374,17 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
     await page.goto('/app/comprador/catalogo?regiao=SP');
     await page.getByRole('button',{name:'Adicionar QA local commodity à cesta'}).click();
     await page.getByRole('link',{name:/Minha cesta/}).first().click();
+    await page.getByRole('radio',{name:/Receber no endereço/}).check();
     await page.getByLabel('CEP de entrega').fill('01001000');
     await page.getByRole('button',{name:'Calcular frete'}).click();
     await expect(page.getByText('R$ 14,90',{exact:false}).first()).toBeVisible();
-    await expect(page.getByText('2–4 dias úteis',{exact:false})).toBeVisible();
+    await expect(page.getByRole('region',{name:'Entrega ou retirada'})
+      .getByText('2–4 dias úteis estimados',{exact:true})).toBeVisible();
+    await expect(page.getByText('Entrega estimada: 2–4 dias úteis.',{exact:true})).toBeVisible();
     await page.getByRole('link',{name:/Revisar solicitação/}).click();
-    await expect(page.getByLabel('Complemento (opcional)')).toHaveValue('Sala QA 2');
+    const addressSummary=page.getByRole('region',{name:'Destinatário e endereço'});
+    await expect(addressSummary.getByText(/Sala QA 2/)).toBeVisible();
+    await expect(addressSummary.getByRole('link',{name:'Alterar em Meu cadastro'})).toHaveAttribute('href','/app/comprador/cadastro');
     await expect(page.getByRole('button',{name:'Solicitar cotação'})).toBeEnabled();
     await page.getByRole('button',{name:'Solicitar cotação'}).click();
     await page.waitForURL(/\/app\/comprador\/solicitacoes\?enviada=/);
@@ -421,6 +457,7 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
     await expect(page.getByText('Preço Total',{exact:true})).toBeVisible();
     await expect(page.getByText('Produtos diferentes',{exact:true})).toHaveCount(0);
     await expect(page.getByText('R$ 25,00',{exact:true}).last()).toBeVisible();
+    await page.getByRole('radio',{name:/Receber no endereço/}).check();
     await page.getByLabel('CEP de entrega').fill('01001000');
     await page.getByRole('button',{name:'Calcular frete'}).click();
     // A valid subtotal + freight is visible while the old product stays blocked.
