@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import { ArrowRight, BadgeCheck, ClipboardList, PackageCheck, UtensilsCrossed } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { FloatingNav } from "@/components/floating-nav";
@@ -6,7 +6,7 @@ import { MarketplaceLeadForm } from "@/components/marketplace-lead-form";
 import { SiteFooter } from "@/components/site-footer";
 import { WRAP } from "@/lib/ui";
 
-export const metadata: Metadata = { title: "Sou comprador | Provisio", description: "Abastecimento profissional para restaurantes e negócios de alimentação. Conheça a proposta B2B da Provisio." };
+export const generateMetadata = publicPageMetadata("/compradores", { title: "Sou comprador | Provisio", description: "Abastecimento profissional para restaurantes e negócios de alimentação. Conheça a proposta B2B da Provisio." });
 const hero = "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=1800&q=85";
 const packaging = "https://images.unsplash.com/photo-1648587456176-4969b0124b12?auto=format&fit=crop&w=1200&q=85";
 const disposableStock = "https://images.unsplash.com/photo-1522386914164-ae40e2dd4e8d?auto=format&fit=crop&w=1200&q=85";

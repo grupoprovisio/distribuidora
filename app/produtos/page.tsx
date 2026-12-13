@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
+import { publicPageLinks } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Boxes, PackageSearch, Search, MapPin } from "lucide-react";
@@ -7,20 +8,38 @@ import { SiteFooter } from "@/components/site-footer";
 import { createClient } from "@/lib/supabase/server";
 import { WRAP } from "@/lib/ui";
 
-export const metadata: Metadata = {
+const catalogMetadata: Metadata = {
   title: "Catálogo de produtos · Grupo Provisio",
   description: "Conheça produtos aprovados disponíveis na Distribuidora Provisio. Condições comerciais para compradores autorizados."
 };
+type CatalogSearchParams = { busca?: string; pagina?: string };
+
+function catalogPageNumber(rawPage?: string) {
+  return /^[1-9][0-9]{0,3}$/.test(rawPage ?? "")
+    ? Math.min(400, Number(rawPage)) : 1;
+}
+
+export async function generateMetadata({ searchParams }: {
+  searchParams: Promise<CatalogSearchParams>;
+}, parent: ResolvingMetadata): Promise<Metadata> {
+  const { busca, pagina } = await searchParams;
+  const page = catalogPageNumber(pagina);
+  // Search results use the catalog as their main URL. Unfiltered pages retain distinct URLs.
+  const isSearch = typeof busca === "string" && busca.trim().length > 0;
+  const path: `/${string}` = isSearch || page === 1
+    ? "/produtos" : `/produtos?pagina=${page}`;
+  return { ...catalogMetadata, ...await publicPageLinks(path, parent) };
+}
+
 export const dynamic="force-dynamic";
 const PAGE_SIZE=24;
 
 export default async function ProductsPage({searchParams}:{
-  searchParams:Promise<{busca?:string;pagina?:string}>
+  searchParams:Promise<CatalogSearchParams>
 }){
   const params=await searchParams;
   const search=typeof params.busca==="string"?params.busca.trim().slice(0,80):"";
-  const page=/^[1-9][0-9]{0,3}$/.test(params.pagina??"1")
-    ?Math.min(400,Number(params.pagina??"1")):1;
+  const page=catalogPageNumber(params.pagina);
   const db=await createClient();
   const {data,error}=await db.rpc("provisio_public_product_showcase",{
     p_search:search,p_limit:PAGE_SIZE+1,p_offset:(page-1)*PAGE_SIZE
@@ -102,6 +121,13 @@ export default async function ProductsPage({searchParams}:{
           <PackageSearch size={32} className="mx-auto text-forest" aria-hidden/>
           <h3 className="mt-3 text-lg font-black text-forest-deep">Nenhum produto encontrado</h3>
           <p className="mt-2 text-sm text-muted">Tente buscar outro nome ou limpe a pesquisa para ver os produtos disponíveis.</p>
+          {search&&page===1&&<>
+            <p className="mt-3 text-sm text-muted">Você também pode enviar sua lista para o comercial verificar disponibilidade, frete e prazo.</p>
+            <a href="/compradores#interesse" referrerPolicy="no-referrer"
+              className="mt-4 inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full bg-forest px-5 text-sm font-extrabold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest">
+              Pedir cotação <ArrowRight size={16} aria-hidden/>
+            </a>
+          </>}
         </div>}
         {!error&&<nav aria-label="Páginas do catálogo" className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm font-bold text-forest">
           <span>Página {page}</span>

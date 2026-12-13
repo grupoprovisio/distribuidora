@@ -13,7 +13,7 @@ export function MarketplaceLoginForm({ productSlug = "", confirmationFailed = fa
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [error, setError] = useState(confirmationFailed ? "Não foi possível abrir este link. Peça um novo link por e-mail." : "");
+  const [error, setError] = useState(confirmationFailed ? "Não foi possível abrir este link. Peça um novo link por e-mail e abra-o no mesmo navegador e aparelho em que fez o pedido. Se preferir, entre com e-mail e senha." : "");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,6 +66,7 @@ export function MarketplaceLoginForm({ productSlug = "", confirmationFailed = fa
       <div>
         <label htmlFor="provisio-email" className="mb-1.5 block text-sm font-extrabold text-forest">E-mail empresarial</label>
         <input id="provisio-email" type="email" autoComplete="email" maxLength={254}
+          aria-describedby={method === "link" ? "provisio-email-link-help" : undefined}
           value={email} required onChange={e => setEmail(e.target.value)}
           className="min-h-12 w-full rounded-xl border border-line bg-white px-4 text-sm text-forest outline-none focus-visible:ring-2 focus-visible:ring-forest"/>
       </div>
@@ -74,7 +75,7 @@ export function MarketplaceLoginForm({ productSlug = "", confirmationFailed = fa
         <input id="provisio-password" type="password" autoComplete="current-password"
           minLength={6} required value={password} onChange={e => setPassword(e.target.value)}
           className="min-h-12 w-full rounded-xl border border-line bg-white px-4 text-sm text-forest outline-none focus-visible:ring-2 focus-visible:ring-forest"/>
-      </div> : <p className="text-sm text-muted">Enviaremos um link de acesso ao e-mail da sua conta já cadastrada.</p>}
+      </div> : <p id="provisio-email-link-help" className="text-sm text-muted">Enviaremos um link de acesso ao e-mail da sua conta já cadastrada. Abra-o neste mesmo navegador e aparelho.</p>}
       {notice ? <p role="status" className="rounded-xl bg-lime-soft px-4 py-3 text-sm text-forest">{notice}</p> : null}
       {error ? <p role="alert" className="rounded-xl bg-blush px-4 py-3 text-sm font-semibold text-[#8f2443]">{error}</p> : null}
       <button type="submit" disabled={busy}

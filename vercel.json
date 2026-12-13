@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["gru1"]
+  "regions": [
+    "gru1"
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "feat/provisio-compras-internas-20261210": false,
+      "fix/provisio-cnpj-rodape-20261210": false
+    }
+  }
 }

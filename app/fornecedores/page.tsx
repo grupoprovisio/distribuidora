@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Boxes, Building2, Check, ClipboardList, Handshake, PackageCheck, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
@@ -7,10 +7,10 @@ import { MarketplaceLeadForm } from "@/components/marketplace-lead-form";
 import { SiteFooter } from "@/components/site-footer";
 import { WRAP } from "@/lib/ui";
 
-export const metadata: Metadata = {
+export const generateMetadata = publicPageMetadata("/fornecedores", {
   title: "Sou fornecedor | Provisio — Leve seus produtos a quem precisa",
   description: "Conheça a proposta B2B da Provisio para fornecedores e distribuidores que desejam apresentar produtos a restaurantes e negócios de alimentação.",
-};
+});
 
 const photos = {
   hero: "/images/fornecedores/chef-hero.png",
