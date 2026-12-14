@@ -55,6 +55,19 @@ async function choose(page,sku,qty) {
   await expect(form.getByRole("status")).toContainText("Lista de compras atualizada");
 }
 
+async function checkQuoteGuidance(page) {
+  const guidance=page.getByRole("region",{name:"Antes de enviar a cotação"});
+  await expect(guidance.getByText(/estimativa interna/)).toBeVisible();
+  await expect(guidance.getByRole("listitem")).toHaveText([
+    /^Preço:/,
+    /^Estoque:/,
+    /^Prazo:/,
+    /^Frete:/,
+  ]);
+  await expect(guidance.getByText(/Não envie esta lista interna ao cliente/)).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+}
+
 test("Compras internas: cadastro, foto, dois fornecedores, frete revisado, margem e acesso protegido",async({browser})=>{
   test.setTimeout(360000);
   const cfg=await resetAndSeed();
@@ -103,10 +116,12 @@ test("Compras internas: cadastro, foto, dois fornecedores, frete revisado, marge
     await page.getByLabel("Frete total deste grupo (R$)").fill("5,00");
     await page.getByRole("button",{name:"Atualizar frete",exact:true}).click();
     await expect(page.getByText(/Total estimado da lista: R\$\s*25,00/)).toBeVisible();
+    await checkQuoteGuidance(page);
     await expect(page.getByText(/R\$\s*21,00 \(43,8%\)/)).toBeVisible();
     await page.setViewportSize({width:1440,height:900});
     await page.reload();
     await expect(page.getByText(/Total estimado da lista: R\$\s*25,00/)).toBeVisible();
+    await checkQuoteGuidance(page);
     await page.getByRole("link",{name:"Rever quantidade ou trocar fornecedor"}).click();
     await choose(page,"PROC-B","49");
     await page.getByRole("link",{name:"Abrir lista de compras"}).click();

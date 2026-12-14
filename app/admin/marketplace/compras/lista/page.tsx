@@ -110,6 +110,17 @@ export default async function PurchaseListPage() {
       <p className="font-bold">{allChecked?`Total estimado da lista: ${money(total)}`:"Ainda falta confirmar condições para fechar o total da lista."}</p>
       <p className="text-sm text-muted">É possível escolher outro fornecedor no item e voltar aqui para comparar o total com o novo frete.</p>
     </section>
+    <section aria-labelledby="confirmacao-cotacao" className={card+" space-y-2"}>
+      <h2 id="confirmacao-cotacao" className={title}>Antes de enviar a cotação</h2>
+      <p className="text-sm text-muted">O total desta lista é uma estimativa interna. Ele não confirma que a cotação está pronta para o cliente.</p>
+      <ul className="list-disc space-y-1 pl-5 text-sm">
+        <li><strong>Preço:</strong> confirme o valor, o mínimo da compra e até quando o preço vale.</li>
+        <li><strong>Estoque:</strong> confirme a disponibilidade na quantidade e embalagem escolhidas.</li>
+        <li><strong>Prazo:</strong> confirme quando o fornecedor consegue entregar.</li>
+        <li><strong>Frete:</strong> confirme o valor para os itens, as quantidades e o CEP atuais.</li>
+      </ul>
+      <p className="text-sm font-bold text-forest-deep">Se o pedido mudar, reconfirme as condições afetadas. Não envie esta lista interna ao cliente.</p>
+    </section>
     {missing.map(line=><section key={line.product_id} className={card}><p role="alert">Não foi possível recuperar este item da lista.</p><RemoveItem id={line.product_id}/></section>)}
     {cards}
   </>);
