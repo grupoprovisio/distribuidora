@@ -44,3 +44,11 @@ for (const width of [390, 1440]) {
     await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
   });
 }
+
+test('Produto não localizado mantém formulário de cotação sem atribuir um item', async ({ page }) => {
+  await page.goto('/compradores?produto=item-ficticio-sem-vitrine-d47c23#interesse');
+  const form = page.getByRole('region', { name: 'Formulário de interesse' });
+  await expect(form).toBeVisible();
+  await expect(form.getByText('Produto para cotar:')).toHaveCount(0);
+  await expect(form.getByLabel('O que você precisa?')).toHaveValue('');
+});
