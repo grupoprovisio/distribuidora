@@ -52,7 +52,7 @@ export default async function CompradoresPage({
         </div>
       </section>
       <section className="bg-forest py-16 text-white"><div className={`${WRAP} flex flex-wrap items-center justify-between gap-8`}><div><p className="text-xs font-black uppercase tracking-[.2em] text-lime">Provisio para negócios</p><h2 className="mt-3 max-w-2xl text-3xl font-black sm:text-4xl">Uma nova relação com o abastecimento começa aqui.</h2></div><a href="#interesse" className="inline-flex items-center gap-2 rounded-full bg-lime px-7 py-4 text-sm font-extrabold text-forest">Pedir cotação <ArrowRight size={18}/></a></div></section>
-      <section id="interesse" className={`${WRAP} scroll-mt-20 py-20`} aria-label="Formulário de interesse"><MarketplaceLeadForm key={selectedProduct ?? ""} role="comprador" selectedProduct={selectedProduct}/></section>
+      <section id="interesse" className={`${WRAP} scroll-mt-20 py-20`} aria-label="Formulário de interesse"><MarketplaceLeadForm role="comprador" key={selectedProduct ?? ""} selectedProduct={selectedProduct}/></section>
     </main><SiteFooter/><FloatingNav/>
   </div>;
 }
