@@ -27,10 +27,11 @@ export function prepareContactEmail(fields: FormData) {
   return { ...emailDraft(subject, body), category: topic[0] };
 }
 
-export function prepareMarketplaceEmail(fields: FormData, role: "comprador" | "fornecedor") {
+export function prepareMarketplaceEmail(fields: FormData, role: "comprador" | "fornecedor", selectedProduct?: string) {
   const read = (key: string) => String(fields.get(key) ?? "").trim();
   const name = read("name"), email = read("email"), company = read("company"), message = read("message");
   if (!name || !email || !company || !message) return null;
   const subject = role === "comprador" ? "Interesse B2B — Sou comprador" : "Parceria B2B — Sou fornecedor";
-  return emailDraft(subject, [`Nome: ${name}`, `E-mail: ${email}`, `Empresa: ${company}`, "", message].join("\n"));
+  const item = role === "comprador" && selectedProduct ? [`Produto: ${selectedProduct}`] : [];
+  return emailDraft(subject, [`Nome: ${name}`, `E-mail: ${email}`, `Empresa: ${company}`, ...item, "", message].join("\n"));
 }

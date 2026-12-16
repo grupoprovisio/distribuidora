@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { SiteFooter } from "@/components/site-footer";
 import { createClient } from "@/lib/supabase/server";
+import { findPublicShowcaseProduct, isPublicShowcaseSlug } from "@/lib/marketplace/public-showcase-product";
 import { WRAP } from "@/lib/ui";
 import { PublicCepAvailability } from "@/components/public-cep-availability";
 
@@ -17,18 +18,10 @@ export const dynamic = "force-dynamic";
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 160) notFound();
-
+  if (!isPublicShowcaseSlug(slug)) notFound();
   const db = await createClient();
-  // A consulta usa apenas a RPC pública, que aplica as regras comerciais,
-  // publicação explícita, isolamento QA e proteção de dados privados.
-  const terms = slug.split("-").filter(term => term.length > 2);
-  const search = terms[0] ?? "";
-  const { data, error } = await db.rpc("provisio_public_product_showcase", {
-    p_search: search, p_limit: 50, p_offset: 0,
-  });
-  const product = (data ?? []).find(row => row.slug === slug);
-  if (error || !product) notFound();
+  const product = await findPublicShowcaseProduct(db, slug);
+  if (!product) notFound();
 
   const imageUrl = product.image_storage_path
     ? (await db.storage.from("provisio-produtos")
@@ -69,9 +62,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <p className="mt-3 text-center text-xs text-muted">Acesso empresarial necessário para visualizar ofertas.</p>
           <div className="mt-5 border-t border-line pt-4">
             <p className="text-sm leading-relaxed text-muted">
-              Ainda não tem acesso? Informe o nome do produto, a quantidade e o CEP para a equipe conferir disponibilidade, frete e prazo.
+              Ainda não tem acesso? O nome do produto vai junto. Informe a quantidade e o CEP para a equipe conferir disponibilidade, frete e prazo.
             </p>
-            <a href="/compradores#interesse" referrerPolicy="no-referrer"
+            <a href={"/compradores?produto=" + encodeURIComponent(product.slug) + "#interesse"} referrerPolicy="no-referrer"
               className="mt-2 inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg text-sm font-extrabold text-forest underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest">
               Pedir cotação sem entrar <ArrowRight size={16} aria-hidden />
             </a>

@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/app-header";
 import { FloatingNav } from "@/components/floating-nav";
 import { MarketplaceLeadForm } from "@/components/marketplace-lead-form";
 import { SiteFooter } from "@/components/site-footer";
+import { publicShowcaseProductName } from "@/lib/marketplace/public-showcase-product";
 import { WRAP } from "@/lib/ui";
 
 export const generateMetadata = publicPageMetadata("/compradores", { title: "Sou comprador | Provisio", description: "Abastecimento profissional para restaurantes e negócios de alimentação. Conheça a proposta B2B da Provisio." });
@@ -16,7 +17,10 @@ const benefits = [
   { icon: BadgeCheck, title: "Cotação acompanhada", body: "A equipe comercial verifica as opções antes de apresentar uma proposta." },
   { icon: PackageCheck, title: "Clareza para decidir", body: "Consulte unidades, embalagens e mínimos conforme as ofertas disponibilizadas." },
 ];
-export default function CompradoresPage() {
+export default async function CompradoresPage({
+  searchParams,
+}: { searchParams: Promise<{ produto?: string | string[] }> }) {
+  const selectedProduct = await publicShowcaseProductName((await searchParams).produto);
   return <div className="min-h-dvh bg-canvas text-forest">
     <AppHeader theme="forest" title="Sou comprador" backHref="/" />
     <main className="audience-page">
@@ -48,7 +52,7 @@ export default function CompradoresPage() {
         </div>
       </section>
       <section className="bg-forest py-16 text-white"><div className={`${WRAP} flex flex-wrap items-center justify-between gap-8`}><div><p className="text-xs font-black uppercase tracking-[.2em] text-lime">Provisio para negócios</p><h2 className="mt-3 max-w-2xl text-3xl font-black sm:text-4xl">Uma nova relação com o abastecimento começa aqui.</h2></div><a href="#interesse" className="inline-flex items-center gap-2 rounded-full bg-lime px-7 py-4 text-sm font-extrabold text-forest">Pedir cotação <ArrowRight size={18}/></a></div></section>
-      <section id="interesse" className={`${WRAP} scroll-mt-20 py-20`} aria-label="Formulário de interesse"><MarketplaceLeadForm role="comprador"/></section>
+      <section id="interesse" className={`${WRAP} scroll-mt-20 py-20`} aria-label="Formulário de interesse"><MarketplaceLeadForm role="comprador" key={selectedProduct ?? ""} selectedProduct={selectedProduct}/></section>
     </main><SiteFooter/><FloatingNav/>
   </div>;
 }
