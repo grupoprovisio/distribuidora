@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAuthEnabled } from "@/lib/supabase/config";
@@ -14,7 +15,9 @@ const PORTAL_ACCESS: Record<Portal, { capability: Capability; roles: Role[] }> =
   admin: { capability: "PLATFORM_OPERATOR", roles: ["PLATFORM_ADMIN"] },
 };
 
-export async function getMarketplaceAccess() {
+// React cache is scoped to one Server Component render/request. It does not
+// persist permissions across users, navigations, or Route Handler requests.
+export const getMarketplaceAccess = cache(async function getMarketplaceAccess() {
   if (!supabaseAuthEnabled()) return null;
   const client = await createClient();
   // getUser() consulta Supabase Auth; cookie/session client-side nao implica permissao.
@@ -53,7 +56,7 @@ export async function getMarketplaceAccess() {
   }
   const allowed = (Object.keys(PORTAL_ACCESS) as Portal[]).filter(portal=>organizationIds[portal].length>0);
   return { userId: user.id, email: user.email ?? "", allowed, organizationIds };
-}
+});
 
 export async function requireMarketplaceLogin() {
   if (!supabaseAuthEnabled()) redirect("/entrar");

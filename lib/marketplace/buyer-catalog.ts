@@ -145,11 +145,12 @@ export async function buyerCatalog(client: Client, region: string, page: number,
     if(!images.error){
       const first=new Map<string,string>();
       for(const row of images.data??[]){if(!first.has(row.product_id))first.set(row.product_id,row.storage_path);}
-      const signed=await Promise.all([...first].map(async ([id,path])=>{
-        const result=await client.storage.from("provisio-produtos").createSignedUrl(path,15*60);
-        return [id,result.data?.signedUrl??null] as const;
-      }));
-      const byProduct=new Map<string,string|null>(signed);
+      // One Storage call for the current page rather than up to 24 requests.
+      const signed=first.size
+        ?await client.storage.from("provisio-produtos").createSignedUrls([...new Set(first.values())],15*60)
+        :null;
+      const signedByPath=new Map((signed?.data??[]).map(row=>[row.path,row.signedUrl??null]));
+      const byProduct=new Map([...first].map(([id,path])=>[id,signedByPath.get(path)??null]));
       for(const item of items)item.imageUrl=byProduct.get(productByOffer.get(item.id)??"")??null;
     }
   }

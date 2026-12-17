@@ -470,6 +470,31 @@ test.describe.serial('Homologação: transações habilitadas exclusivamente par
     await expect(page.getByRole('link',{name:/Revisar solicitação/})).toHaveAttribute('aria-disabled','false');
     await page.getByRole('radio',{name:/Retirar no local/}).check();
     await expect(page.getByText('R$ 25,00',{exact:true}).last()).toBeVisible();
+
+    // Simulate a slow validation response. Quantity changes remain responsive,
+    // but estimates must be labelled and cannot authorize a quote.
+    let releaseValidation;
+    const pendingValidation=new Promise(resolve=>{releaseValidation=resolve;});
+    const holdValidation=async route=>{
+      await pendingValidation;
+      await route.continue().catch(()=>{}); // An older validation may be aborted.
+    };
+    await page.route('**/api/marketplace/baskets',holdValidation);
+    try{
+      const plus=page.getByRole('button',{name:'Aumentar QA local commodity'});
+      await plus.click();
+      await expect(page.getByText('Os valores exibidos são estimativas',{exact:false})).toBeVisible();
+      await plus.click();
+      await expect(page.getByText('R$ 50,00',{exact:true}).last()).toBeVisible();
+      await expect(page.getByRole('link',{name:/Revisar solicitação/})).toHaveAttribute('aria-disabled','true');
+      await expect(page.getByRole('button',{name:'Efetuar pagamento',exact:true})).toBeDisabled();
+    }finally{
+      releaseValidation();
+      await page.unroute('**/api/marketplace/baskets',holdValidation);
+    }
+    await expect(page.getByText('Os valores exibidos são estimativas',{exact:false})).toHaveCount(0);
+    await expect(page.getByRole('link',{name:/Revisar solicitação/})).toHaveAttribute('aria-disabled','false');
+    await expect(page.getByText('R$ 50,00',{exact:true}).last()).toBeVisible();
     await page.evaluate(key=>{window.localStorage.removeItem(key);
       window.dispatchEvent(new Event('provisio:basket-changed'));},key);
   });

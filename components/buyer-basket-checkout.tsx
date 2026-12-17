@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBasket, Trash2 } from "lucide-react";
 import { useBuyerBasket } from "@/lib/marketplace/buyer-basket-store";
+import { previewBasketLine } from "@/lib/marketplace/basket-price-preview";
 import type { BasketValidation, ValidatedBasketLine } from "@/lib/marketplace/basket-validation";
 import type { BuyerContact } from "@/lib/marketplace/buyer-contact";
 import { normalizeCep } from "@/lib/marketplace/buyer-contact";
@@ -13,7 +14,8 @@ import { BuyerFreightCalculator, type FreightInfo } from "@/components/buyer-fre
 
 type Props={userId:string;buyerOrgId:string;region:string;mode:"basket"|"checkout"|"quote";quoteReviewEnabled?:boolean;initialMethod?:"delivery"|"pickup"};
 type BasketResponse=BasketValidation&{id?:string;status?:string;paymentStatus?:string};
-type BasketSnapshot={key:string;value:BasketValidation|null;failure?:string};
+type BasketSnapshot={scope:string;key:string;value:BasketValidation|null;failure?:string};
+type VisibleBasketLine=ValidatedBasketLine & {estimated?:boolean};
 const failureText=(code?:string)=>{
   switch(code){
     case "session_expired": return "Sua sessão precisa ser renovada para consultar os valores. Os produtos continuam na cesta.";
@@ -33,6 +35,7 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
   const [refresh,setRefresh]=useState(0);
   const [submitting,setSubmitting]=useState(false);
   const quoteInFlight=useRef(false);
+  const requestedScope=useRef<string|null>(null);
   const quoteRetry=useRef<{storageKey:string;requestKey:string}|null>(null);
   const [error,setError]=useState("");
   const [method,setMethod]=useState<"delivery"|"pickup"|undefined>(initialMethod);
@@ -51,31 +54,41 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
   // accepts only offerId+quantity, and is the sole source of pricing.
   const selected=useMemo(()=>rows.map(({offerId,quantity})=>({offerId,quantity})),[rows]);
   const serialized=JSON.stringify(selected);
-  const validation=rows.length>0&&snapshot?.key===serialized?snapshot.value:null;
-  const loading=rows.length>0&&snapshot?.key!==serialized;
-  const validationIssue=rows.length>0&&snapshot?.key===serialized?snapshot.failure:undefined;
+  // Never reuse estimates across accounts, organizations or delivery regions.
+  const scope=JSON.stringify([userId,buyerOrgId,region]);
+  const validationKey=JSON.stringify([scope,serialized,refresh]);
+  const validation=rows.length>0&&snapshot?.key===validationKey?snapshot.value:null;
+  const loading=rows.length>0&&snapshot?.key!==validationKey;
+  const validationIssue=rows.length>0&&snapshot?.key===validationKey?snapshot.failure:undefined;
+  const previous=loading&&snapshot?.scope===scope?snapshot.value:null;
   useEffect(()=>{
     if(rows.length===0)return;
     const controller=new AbortController();
-    void fetch(URL,{
-      method:"POST",headers:{"content-type":"application/json"},
-      credentials:"same-origin",cache:"no-store",signal:controller.signal,
-      body:JSON.stringify({action:"validate",buyerOrgId,region,lines:selected}),
-    }).then(async response=>{
-      const data=await response.json() as BasketResponse;
-      if(!controller.signal.aborted){
-        setSnapshot({key:serialized,value:response.ok&&data.ok?data:null,
-          failure:response.ok&&data.ok?undefined:
-            response.status===401?"session_expired":response.status===403?"buyer_not_authorized":
-            data.reason??"request_failed"});
-      }
-    }).catch(()=>{if(!controller.signal.aborted){
-      setSnapshot({key:serialized,value:null,failure:"network_error"});
-    }});
-    return ()=>controller.abort();
-  },[serialized,buyerOrgId,region,refresh,selected]);
+    const run=()=>{
+      requestedScope.current=scope;
+      void fetch(URL,{
+        method:"POST",headers:{"content-type":"application/json"},
+        credentials:"same-origin",cache:"no-store",signal:controller.signal,
+        body:JSON.stringify({action:"validate",buyerOrgId,region,lines:selected}),
+      }).then(async response=>{
+        const data=await response.json() as BasketResponse;
+        if(!controller.signal.aborted){
+          setSnapshot({scope,key:validationKey,value:response.ok&&data.ok?data:null,
+            failure:response.ok&&data.ok?undefined:
+              response.status===401?"session_expired":response.status===403?"buyer_not_authorized":
+              data.reason??"request_failed"});
+        }
+      }).catch(()=>{if(!controller.signal.aborted){
+        setSnapshot({scope,key:validationKey,value:null,failure:"network_error"});
+      }});
+    };
+    // Load the first basket immediately. Coalesce successive +/- clicks.
+    const timer=requestedScope.current===scope?window.setTimeout(run,140):undefined;
+    if(timer===undefined)run();
+    return ()=>{if(timer!==undefined)window.clearTimeout(timer);controller.abort();};
+  },[validationKey,scope,buyerOrgId,region,rows.length,selected]);
   async function submit(){
-    if(submitting||!validation?.ready||!validation.quoteEnabled||!selected.length)return;
+    if(submitting||loading||!validation?.ready||!validation.quoteEnabled||!selected.length)return;
     if(!savedContact){
       setError("Confira e salve seu cadastro e endereço antes de continuar para o pagamento.");
       return;
@@ -130,7 +143,7 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
   const checkoutReady=!!(method&&savedContact&&
     (method==="pickup"||normalizeCep(cep)===savedContact.postalCode)&&deliveryValid);
   async function submitQuote(){
-    if(mode!=="quote"||quoteInFlight.current||!validation?.ready||!validation.quoteEnabled||
+    if(mode!=="quote"||quoteInFlight.current||loading||!validation?.ready||!validation.quoteEnabled||
       !selected.length||!method||!checkoutReady)return;
     quoteInFlight.current=true;
     setSubmitting(true);setError("");
@@ -173,7 +186,8 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
   }
   const visibleLines=useMemo(()=>{
     const byId=new Map((validation?.lines??[]).map(line=>[line.offerId,line]));
-    return rows.map((cached):ValidatedBasketLine=>{
+    const priorById=new Map((previous?.lines??[]).map(line=>[line.offerId,line]));
+    return rows.map((cached):VisibleBasketLine=>{
       const live=byId.get(cached.offerId);
       if(live)return {
         ...live,
@@ -182,6 +196,9 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
         supplier:live.valid?live.supplier:cached.supplier||live.supplier,
         pack:live.valid?live.pack:cached.pack||live.pack
       };
+      const prior=priorById.get(cached.offerId);
+      const estimate=prior?previewBasketLine(prior,cached.quantity):null;
+      if(estimate)return estimate;
       return {offerId:cached.offerId,quantity:cached.quantity,
         productName:cached.productName||"Produto aguardando conferência",
         supplier:cached.supplier||"",sku:"",pack:cached.pack||"",
@@ -189,10 +206,14 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
         subtotalMinor:0,tiers:[],valid:false,
         reason:validationIssue?failureText(validationIssue):"Consultando preço e estoque..."}
     });
-  },[rows,validation,validationIssue]);
+  },[rows,validation,validationIssue,previous]);
   const invalidLines=visibleLines.filter(line=>!line.valid);
+  const estimatedProductsTotal=loading&&visibleLines.some(line=>line.estimated)
+    ?visibleLines.reduce((sum,line)=>sum+(line.estimated?line.subtotalMinor:0),0):null;
+  const estimatedTotal=estimatedProductsTotal!==null&&shippingMinor!==null
+    ?estimatedProductsTotal+shippingMinor:null;
   const grouped=useMemo(()=>{
-    const map=new Map<string,ValidatedBasketLine[]>();
+    const map=new Map<string,VisibleBasketLine[]>();
     for(const item of visibleLines){
       const seller=item.supplier||"Itens que precisam de revisão";
       const current=map.get(seller)??[];
@@ -220,7 +241,9 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
       </Link>
     </section>:<div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
       <section aria-label="Produtos na cesta" className="min-w-0 space-y-5">
-        {loading&&<p role="status" className="rounded-2xl bg-paper p-5 text-sm text-muted">Atualizando preços e estoque...</p>}
+        {loading&&<p role="status" className="rounded-2xl bg-paper p-5 text-sm text-muted">
+          Atualizando preços e estoque... {estimatedProductsTotal!==null?"Os valores exibidos são estimativas até a confirmação.":""}
+        </p>}
         {!loading&&validationIssue&&<div role="alert" className="rounded-2xl border border-line bg-paper p-5 text-sm text-muted">
           <p>{failureText(validationIssue)}</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -251,7 +274,7 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
             <h2 className="text-lg font-black text-forest-deep">{supplier}</h2>
             <span className="text-sm font-extrabold text-forest">
               {lines.some(line=>line.valid)?
-                brl(lines.reduce((n,row)=>n+row.subtotalMinor,0)):
+                (lines.some(line=>line.estimated)?"Estimativa: ":"")+brl(lines.reduce((n,row)=>n+row.subtotalMinor,0)):
                 "Aguardando valores"}
             </span>
           </div>
@@ -265,7 +288,7 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
               <h3 className="line-clamp-2 text-sm font-black text-forest-deep sm:text-base">{item.productName}</h3>
               <p className="mt-1 text-xs text-muted">{item.pack}</p>
               {item.valid?<>
-                <p className="mt-2 text-sm font-black tabular-nums text-forest">{brl(item.unitPriceMinor)} / un</p>
+                <p className="mt-2 text-sm font-black tabular-nums text-forest">{brl(item.unitPriceMinor)} / un {item.estimated?"(estimado)":""}</p>
                 <p className="mt-1 text-xs font-semibold text-muted">Subtotal: <strong>{brl(item.subtotalMinor)}</strong></p>
               </>:<p className="mt-2 text-xs font-bold text-muted">
                 Preço não confirmado — não incluído no subtotal
@@ -312,16 +335,17 @@ export function BuyerBasketCheckout({userId,buyerOrgId,region,mode,initialMethod
         <dl className="mt-5 space-y-3 text-sm text-muted">
           <div className="flex justify-between"><dt>Unidades</dt><dd className="font-bold text-ink">{basket.count}</dd></div>
           <div className="flex justify-between gap-3">
-            <dt>{validation?.ready?"Produtos":"Produtos disponíveis"}</dt>
-            <dd className="font-bold text-ink">{productsTotal===null?"A confirmar":brl(productsTotal)}</dd>
+            <dt>{estimatedProductsTotal!==null?"Produtos disponíveis (estimativa)":validation?.ready?"Produtos":"Produtos disponíveis"}</dt>
+            <dd className="font-bold text-ink">{productsTotal!==null?brl(productsTotal):
+              estimatedProductsTotal!==null?brl(estimatedProductsTotal):"A confirmar"}</dd>
           </div>
           <div className="flex justify-between"><dt>Frete</dt><dd className="font-semibold">
            {shippingMinor!==null?shippingMinor===0?"Grátis":brl(shippingMinor):"A calcular"}
           </dd></div>
           <div className="flex justify-between gap-3 border-t border-line pt-4">
-            <dt className="font-black text-forest-deep">Preço Total</dt>
+            <dt className="font-black text-forest-deep">Preço Total{estimatedTotal!==null?" (estimativa)":""}</dt>
             <dd className="text-xl font-black tabular-nums text-forest-deep">
-              {total!==null?brl(total):"A confirmar"}
+              {total!==null?brl(total):estimatedTotal!==null?brl(estimatedTotal):"A confirmar"}
             </dd>
           </div>
         </dl>
