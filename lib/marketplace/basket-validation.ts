@@ -9,7 +9,7 @@ export type BasketPriceTier={minQuantity:number;unitPriceMinor:number};
 export type ValidatedBasketLine={
   offerId:string;productName:string;supplier:string;sku:string;pack:string;
   imageUrl:string|null; quantity:number; minQuantity:number;
-  available:number;unitPriceMinor:number;subtotalMinor:number;
+  available:number;unitPriceMinor:number;subtotalMinor:number;basePriceMinor?:number;
   tiers:BasketPriceTier[];valid:boolean;reason:string|null;
 };
 export type BasketValidation={ok:boolean;reason?:string;lines:ValidatedBasketLine[];
@@ -94,11 +94,12 @@ export async function validateBuyerBasket(
   if(products.error)return empty("catalog_unavailable");
   const imageById=new Map<string,string>();
   for(const i of images?.data??[]){if(!imageById.has(i.product_id))imageById.set(i.product_id,i.storage_path);}
-  const signed=await Promise.all([...imageById].map(async([id,path])=>{
-    const r=await db.storage.from("provisio-produtos").createSignedUrl(path,15*60);
-    return [id,r.data?.signedUrl??null] as const;
-  }));
-  const imagesMap=new Map<string,string|null>(signed);
+  // Sign all RLS-visible image paths in one storage request, not one per line.
+  const signed=imageById.size
+    ?await db.storage.from("provisio-produtos").createSignedUrls([...new Set(imageById.values())],15*60)
+    :null;
+  const signedByPath=new Map((signed?.data??[]).map(row=>[row.path,row.signedUrl??null]));
+  const imagesMap=new Map([...imageById].map(([id,path])=>[id,signedByPath.get(path)??null]));
   const byId=new Map(rows.map(o=>[o.id,o]));
   const skuMap=new Map((skus.data??[]).map(o=>[o.id,o]));
   const orgMap=new Map((suppliers.data??[]).map(o=>[o.id,o]));
@@ -145,6 +146,7 @@ export async function validateBuyerBasket(
       imageUrl:visible&&product?imagesMap.get(product.id)??null:null,
       quantity,minQuantity,available:visible?available:0,
       unitPriceMinor:valid?unit:0,subtotalMinor:sub,
+      basePriceMinor:valid?offer?.base_price_minor:undefined,
       tiers:valid?priceTiers:[],valid,reason};
   });
   return {ok:true,lines,totalMinor:total,ready:lines.length>0

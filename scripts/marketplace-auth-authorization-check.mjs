@@ -53,6 +53,8 @@ const exports = {};
 const loadedModule = {exports};
 const fakeRequire = name => {
   if(name==="server-only")return {};
+  // Outside an RSC request React cache is a pass-through; each test uses live mocked auth.
+  if(name==="react")return require("react");
   if(name==="next/navigation")return {redirect(path){throw Error("REDIRECT:"+path)}};
   if(name==="@/lib/supabase/server")return {createClient:async()=>client()};
   if(name==="@/lib/supabase/config")return {supabaseAuthEnabled:()=>context.enabled};

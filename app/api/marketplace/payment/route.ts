@@ -29,8 +29,7 @@ export async function POST(request:Request){
   if(!secret||!price||process.env.STRIPE_CHECKOUT_ENABLED!=="true")
     return NextResponse.json({ok:false,reason:"checkout_not_configured"},{status:503});
   const db=await createClient();
-  const rpc=(db as any).rpc.bind(db) as (name:string,args:Record<string,unknown>)=>Promise<{data:unknown;error:{message?:string}|null}>;
-  const basket=await rpc("marketplace_create_payment_basket",{
+  const basket=await db.rpc("marketplace_create_payment_basket",{
     p_buyer:body.buyerOrgId,p_region:body.region,p_method:body.method,
     p_lines:body.lines,p_key:body.requestKey,
   });
