@@ -25,7 +25,22 @@ export async function updateSession(request: NextRequest) {
     },
   });
   // Claims sao verificados criptograficamente; nenhuma autorizacao baseada em getSession().
-  await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+  // Preserve only the public product intent when there is no session.
+  // The buyer layout still checks every authenticated request and all permissions.
+  const products = request.nextUrl.searchParams.getAll("produto");
+  const slug = products.length === 1 ? products[0] : "";
+  if (!data && !error && request.method === "GET" &&
+      request.nextUrl.pathname === "/app/comprador/catalogo" &&
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 160) {
+    const target = request.nextUrl.clone();
+    target.pathname = "/entrar";
+    target.search = "";
+    target.searchParams.set("produto", slug);
+    const login = NextResponse.redirect(target);
+    for (const cookie of response.cookies.getAll()) login.cookies.set(cookie);
+    response = login;
+  }
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Vary", "Cookie");
   return response;
