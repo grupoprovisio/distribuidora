@@ -16,6 +16,18 @@ for (const width of [390, 1440]) {
     await expect(page.getByText(/Este contato não cria conta nem publica produtos/)).toBeVisible();
   });
 
+  test(`Catálogo privado retém a escolha ao pedir login em ${width}px`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/app/comprador/catalogo?produto=papel-qa&regiao=SP');
+    await expect(page).toHaveURL(/\/entrar\?produto=papel-qa$/);
+    await expect(page.getByText(/produto que você escolheu/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Escolha seus produtos' })).toHaveCount(0);
+    for (const suffix of ['', '?produto=Papel', '?produto=papel-qa&produto=outro']) {
+      const result = await request.get('/app/comprador/catalogo' + suffix, { maxRedirects: 0 });
+      expect(result.headers().location).toBe('/entrar');
+    }
+  });
+
   test(`Falha em link de login ou recuperação orienta o usuário em ${width}px`, async ({ page, request }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/entrar');
