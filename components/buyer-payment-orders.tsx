@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, Circle, FileText, PackageCheck, RefreshCw, ShieldCheck, Truck } from "lucide-react";
 
 type Fiscal={status:string;access_key?:string|null;issued_at?:string|null;rejection_message?:string|null};
@@ -12,8 +12,36 @@ const date=(value:string)=>new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",ti
 
 export function BuyerPaymentOrders({fiscalOnly=false}:{fiscalOnly?:boolean}){
   const [items,setItems]=useState<Item[]>([]); const [loading,setLoading]=useState(true); const [error,setError]=useState(false); const [expanded,setExpanded]=useState<Record<string,boolean>>({});
-  const load=useCallback(async()=>{setError(false);try{const r=await fetch("/api/marketplace/payment-orders",{credentials:"same-origin",cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw new Error();setItems(d.items??[]);}catch{setError(true);}finally{setLoading(false);}},[]);
-  useEffect(()=>{void load();const timer=window.setInterval(()=>void load(),20000);return()=>window.clearInterval(timer);},[load]);
+  const pending=useRef<AbortController|null>(null);
+  const load=useCallback(async()=>{
+    // Manual refresh and polling share a single in-flight request.
+    if(pending.current)return;
+    const controller=new AbortController();
+    pending.current=controller;
+    try{
+      const response=await fetch("/api/marketplace/payment-orders",{
+        credentials:"same-origin",cache:"no-store",signal:controller.signal
+      });
+      const data=await response.json();
+      if(!response.ok||!data.ok)throw new Error();
+      if(!controller.signal.aborted){setItems(data.items??[]);setError(false);}
+    }catch{
+      if(!controller.signal.aborted)setError(true);
+    }finally{
+      if(pending.current===controller){pending.current=null;setLoading(false);}
+    }
+  },[]);
+  useEffect(()=>{
+    void load();
+    const refreshVisible=()=>{if(document.visibilityState==="visible")void load();};
+    const timer=window.setInterval(refreshVisible,20000);
+    document.addEventListener("visibilitychange",refreshVisible);
+    return ()=>{
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange",refreshVisible);
+      pending.current?.abort();pending.current=null;
+    };
+  },[load]);
   const shown=fiscalOnly?items.filter(item=>item.fiscal||item.status==="paid"):items;
   return <section className="mb-8 rounded-[2rem] border border-line bg-paper p-5 shadow-card sm:p-8">
     <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><PackageCheck className="text-forest" aria-hidden/><div><h2 className="text-xl font-black text-forest-deep">{fiscalOnly?"Notas fiscais":"Pedidos pagos"}</h2><p className="text-sm text-muted">{fiscalOnly?"A NF-e só é válida após autorização da SEFAZ.":"Acompanhe preparação, faturamento e entrega ou retirada."}</p></div></div><button onClick={()=>void load()} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-bold text-forest ring-1 ring-line" type="button"><RefreshCw size={14} aria-hidden/> Atualizar</button></div>

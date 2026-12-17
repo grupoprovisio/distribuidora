@@ -57,3 +57,12 @@ test("latest server validation, not an estimate, controls transactions",()=>{
   assert.match(cart,/body:JSON\.stringify\(\{action:"validate",buyerOrgId,region,lines:selected\}\)/);
   assert.match(file("app/api/marketplace/baskets/route.ts"),/validateBuyerBasket\(db,access,body\.buyerOrgId,body\.region,body\.lines\)/);
 });
+test("paid orders poll only when visible, cancel on exit and load related data in parallel",()=>{
+  const page=file("components/buyer-payment-orders.tsx");
+  const api=file("app/api/marketplace/payment-orders/route.ts");
+  assert.match(page,/if\(pending\.current\)return/);
+  assert.match(page,/document\.visibilityState==="visible"/);
+  assert.match(page,/pending\.current\?\.abort\(\)/);
+  assert.match(api,/\[baskets,fiscal\]=await Promise\.all/);
+  assert.match(api,/\.in\("buyer_org_id",access\.organizationIds\.comprador\)/);
+});

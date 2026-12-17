@@ -19,6 +19,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      // Payment and fiscal schema from migrations 0038-0047. Types only:
+      // database grants and RLS remain the source of authorization.
+      marketplace_payment_orders: {
+        Row: {id:string;basket_id:string;buyer_org_id:string;stripe_session_id:string;status:string;created_at:string;
+          fulfillment_status:string;amount_total_minor:number;tax_split_status:string;fiscal_document_id:string|null}
+        Insert: {id?:string;basket_id:string;buyer_org_id:string;stripe_session_id:string;status?:string;created_at?:string;
+          fulfillment_status?:string;amount_total_minor?:number;tax_split_status?:string;fiscal_document_id?:string|null}
+        Update: {id?:string;basket_id?:string;buyer_org_id?:string;stripe_session_id?:string;status?:string;created_at?:string;
+          fulfillment_status?:string;amount_total_minor?:number;tax_split_status?:string;fiscal_document_id?:string|null}
+        Relationships: []
+      }
+      marketplace_fiscal_documents: {
+        Row: {id:string;payment_order_id:string;issuer_cnpj:string|null;regime:string|null;environment:string;status:string;
+          access_key:string|null;xml_storage_path:string|null;danfe_storage_path:string|null;provider:string|null;
+          provider_document_id:string|null;rejection_code:string|null;rejection_message:string|null;issued_at:string|null;
+          created_at:string;updated_at:string}
+        Insert: {id?:string;payment_order_id:string;issuer_cnpj?:string|null;regime?:string|null;environment?:string;status?:string;
+          access_key?:string|null;xml_storage_path?:string|null;danfe_storage_path?:string|null;provider?:string|null;
+          provider_document_id?:string|null;rejection_code?:string|null;rejection_message?:string|null;issued_at?:string|null;
+          created_at?:string;updated_at?:string}
+        Update: {id?:string;payment_order_id?:string;issuer_cnpj?:string|null;regime?:string|null;environment?:string;status?:string;
+          access_key?:string|null;xml_storage_path?:string|null;danfe_storage_path?:string|null;provider?:string|null;
+          provider_document_id?:string|null;rejection_code?:string|null;rejection_message?:string|null;issued_at?:string|null;
+          created_at?:string;updated_at?:string}
+        Relationships: []
+      }
+      marketplace_commission_ledger: {
+        Row: {id:string;payment_order_id:string;supplier_org_id:string;gross_minor:number;commission_rate_bps:number;
+          commission_minor:number;supplier_due_minor:number;status:string;created_at:string}
+        Insert: {id?:string;payment_order_id:string;supplier_org_id:string;gross_minor:number;commission_rate_bps:number;
+          commission_minor:number;supplier_due_minor:number;status?:string;created_at?:string}
+        Update: {id?:string;payment_order_id?:string;supplier_org_id?:string;gross_minor?:number;commission_rate_bps?:number;
+          commission_minor?:number;supplier_due_minor?:number;status?:string;created_at?:string}
+        Relationships: []
+      }
       public_catalog_listings: {
         Row: {product_id:string;image_storage_path:string|null;published_at:string}
         Insert: {product_id:string;image_storage_path?:string|null;published_at?:string}
@@ -772,6 +807,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      marketplace_create_payment_basket: {
+        Args: {p_buyer:string;p_region:string;p_method:string;p_lines:Json;p_key:string}
+        Returns: string
+      }
       provisio_public_product_showcase: {
         Args: { p_search?: string; p_limit?: number; p_offset?: number }
         Returns: {
