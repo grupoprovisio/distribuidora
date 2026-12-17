@@ -32,11 +32,13 @@ export function BuyerPaymentOrders({fiscalOnly=false}:{fiscalOnly?:boolean}){
     }
   },[]);
   useEffect(()=>{
-    void load();
+    // Defer initial I/O to a browser task; avoid synchronous render cascades.
+    const initial=window.setTimeout(()=>void load(),0);
     const refreshVisible=()=>{if(document.visibilityState==="visible")void load();};
     const timer=window.setInterval(refreshVisible,20000);
     document.addEventListener("visibilitychange",refreshVisible);
     return ()=>{
+      window.clearTimeout(initial);
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange",refreshVisible);
       pending.current?.abort();pending.current=null;
